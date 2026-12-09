@@ -1,0 +1,1515 @@
+{
+  "experiment": "Experiment C \u2014 Security Estimation & Reference Validation",
+  "official_lattice_estimator_available": false,
+  "runtime_seconds": 0.11903960199924768,
+  "ml_kem_reference_validation": {
+    "ML-KEM-512": {
+      "nist_category": 1,
+      "standardized_params": {
+        "N": 256,
+        "k": 2,
+        "q": 3329,
+        "eta1": 3,
+        "eta2": 2,
+        "du": 10,
+        "dv": 4
+      },
+      "fips203_size_validation": {
+        "formula_pk_bytes": 800,
+        "formula_ct_bytes": 768,
+        "formula_total_bytes": 1568,
+        "matches_fips203_pk": true,
+        "matches_fips203_ct": true
+      },
+      "uncompressed_experimental_sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 800,
+        "ct_u_bytes": 768,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1152,
+        "total_comm_bytes": 1952
+      },
+      "published_core_svp_c_approx": 118.0,
+      "estimated_core_svp_c": 117.02882885508988,
+      "estimated_bdgl16_rop_log2": 137.26141915599996,
+      "best_attack": "primal_bdd",
+      "best_bkz_beta": 363,
+      "best_memory_log2": 102.0975,
+      "published_compressed_log2_dfr_approx": -139.0,
+      "uncompressed_union_bound_log2_dfp": -196.08620121093574,
+      "uncompressed_noise_std": 48.015622457696,
+      "scope_note": "Uncompressed PKE omits (du, dv) ciphertext compression noise and FO transform; its DFP upper bound is strictly smaller than FIPS 203 compressed DFR, and its uncompressed ciphertext is larger than FIPS 203. Additionally, FIPS 203 ML-KEM-512 uses eta1=3 for (s,e,r) and eta2=2 for (e1,e2), whereas the experimental model sets chi_s=chi_e=CBD(3)."
+    },
+    "ML-KEM-768": {
+      "nist_category": 3,
+      "standardized_params": {
+        "N": 256,
+        "k": 3,
+        "q": 3329,
+        "eta1": 2,
+        "eta2": 2,
+        "du": 10,
+        "dv": 4
+      },
+      "fips203_size_validation": {
+        "formula_pk_bytes": 1184,
+        "formula_ct_bytes": 1088,
+        "formula_total_bytes": 2272,
+        "matches_fips203_pk": true,
+        "matches_fips203_ct": true
+      },
+      "uncompressed_experimental_sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 1184,
+        "ct_u_bytes": 1152,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1536,
+        "total_comm_bytes": 2720
+      },
+      "published_core_svp_c_approx": 182.0,
+      "estimated_core_svp_c": 180.164,
+      "estimated_bdgl16_rop_log2": 200.20473727877464,
+      "best_attack": "primal_bdd",
+      "best_bkz_beta": 574,
+      "best_memory_log2": 146.9175,
+      "published_compressed_log2_dfr_approx": -164.8,
+      "uncompressed_union_bound_log2_dfp": -300.98117085335207,
+      "uncompressed_noise_std": 39.20459156782532,
+      "scope_note": "Uncompressed PKE omits (du, dv) ciphertext compression noise and FO transform; its DFP upper bound is strictly smaller than FIPS 203 compressed DFR, and its uncompressed ciphertext is larger than FIPS 203."
+    },
+    "ML-KEM-1024": {
+      "nist_category": 5,
+      "standardized_params": {
+        "N": 256,
+        "k": 4,
+        "q": 3329,
+        "eta1": 2,
+        "eta2": 2,
+        "du": 11,
+        "dv": 5
+      },
+      "fips203_size_validation": {
+        "formula_pk_bytes": 1568,
+        "formula_ct_bytes": 1568,
+        "formula_total_bytes": 3136,
+        "matches_fips203_pk": true,
+        "matches_fips203_ct": true
+      },
+      "uncompressed_experimental_sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 1568,
+        "ct_u_bytes": 1536,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1920,
+        "total_comm_bytes": 3488
+      },
+      "published_core_svp_c_approx": 256.0,
+      "estimated_core_svp_c": 252.57999999999998,
+      "estimated_bdgl16_rop_log2": 272.39484444875586,
+      "best_attack": "primal_bdd",
+      "best_bkz_beta": 822,
+      "best_memory_log2": 198.17,
+      "published_compressed_log2_dfr_approx": -174.0,
+      "uncompressed_union_bound_log2_dfp": -230.58873777702655,
+      "uncompressed_noise_std": 45.2658811910251,
+      "scope_note": "Uncompressed PKE omits (du, dv) ciphertext compression noise and FO transform; its DFP upper bound is strictly smaller than FIPS 203 compressed DFR, and its uncompressed ciphertext is larger than FIPS 203."
+    }
+  },
+  "summary_table": [
+    {
+      "config_name": "Ref-ML-KEM-512-Uncomp",
+      "N": 256,
+      "k": 2,
+      "n_eff": 512,
+      "q": 3329,
+      "chi_s": "CBD(3)",
+      "chi_e": "CBD(3)",
+      "lambda_rop_log2": 137.26,
+      "core_svp_c": 117.03,
+      "core_svp_q": 106.11,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 363,
+      "memory_log2": 102.1,
+      "union_bound_log2_dfp": -196.09,
+      "total_comm_bytes": 1952,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Ref-ML-KEM-768-Uncomp",
+      "N": 256,
+      "k": 3,
+      "n_eff": 768,
+      "q": 3329,
+      "chi_s": "CBD(2)",
+      "chi_e": "CBD(2)",
+      "lambda_rop_log2": 200.2,
+      "core_svp_c": 180.16,
+      "core_svp_q": 163.5,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 574,
+      "memory_log2": 146.92,
+      "union_bound_log2_dfp": -300.98,
+      "total_comm_bytes": 2720,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Ref-ML-KEM-1024-Uncomp",
+      "N": 256,
+      "k": 4,
+      "n_eff": 1024,
+      "q": 3329,
+      "chi_s": "CBD(2)",
+      "chi_e": "CBD(2)",
+      "lambda_rop_log2": 272.39,
+      "core_svp_c": 252.58,
+      "core_svp_q": 229.23,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 822,
+      "memory_log2": 198.17,
+      "union_bound_log2_dfp": -230.59,
+      "total_comm_bytes": 3488,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-Compact-N128-k4-q1229-CBD2",
+      "N": 128,
+      "k": 4,
+      "n_eff": 512,
+      "q": 1229,
+      "chi_s": "CBD(2)",
+      "chi_e": "CBD(2)",
+      "lambda_rop_log2": 147.09,
+      "core_svp_c": 127.9,
+      "core_svp_q": 116.07,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 395,
+      "memory_log2": 109.15,
+      "union_bound_log2_dfp": -61.27,
+      "total_comm_bytes": 1616,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-Compact-N128-k5-q2053-DG1.5",
+      "N": 128,
+      "k": 5,
+      "n_eff": 640,
+      "q": 2053,
+      "chi_s": "DG(1.5)",
+      "chi_e": "DG(1.5)",
+      "lambda_rop_log2": 193.99,
+      "core_svp_c": 175.2,
+      "core_svp_q": 159.0,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 549,
+      "memory_log2": 142.56,
+      "union_bound_log2_dfp": -24.84,
+      "total_comm_bytes": 2144,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-Asym-N256-k2-q2053-CBD1-DG2.5",
+      "N": 256,
+      "k": 2,
+      "n_eff": 512,
+      "q": 2053,
+      "chi_s": "CBD(1)",
+      "chi_e": "DG(2.5)",
+      "lambda_rop_log2": 146.68,
+      "core_svp_c": 128.19,
+      "core_svp_q": 116.34,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 388,
+      "memory_log2": 108.94,
+      "union_bound_log2_dfp": -53.55,
+      "total_comm_bytes": 1952,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-NarrowS-N256-k3-q3329-DG0.6-DG2.0",
+      "N": 256,
+      "k": 3,
+      "n_eff": 768,
+      "q": 3329,
+      "chi_s": "DG(0.6)",
+      "chi_e": "DG(2)",
+      "lambda_rop_log2": 200.71,
+      "core_svp_c": 181.62,
+      "core_svp_q": 164.83,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 572,
+      "memory_log2": 147.33,
+      "union_bound_log2_dfp": -205.99,
+      "total_comm_bytes": 2720,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-HighNoise-N256-k3-q6143-DG3.0",
+      "N": 256,
+      "k": 3,
+      "n_eff": 768,
+      "q": 6143,
+      "chi_s": "DG(3)",
+      "chi_e": "DG(3)",
+      "lambda_rop_log2": 244.22,
+      "core_svp_c": 225.13,
+      "core_svp_q": 204.31,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 721,
+      "memory_log2": 178.25,
+      "union_bound_log2_dfp": -8.11,
+      "total_comm_bytes": 2944,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-LargeQ-N256-k3-q12289-CBD6",
+      "N": 256,
+      "k": 3,
+      "n_eff": 768,
+      "q": 12289,
+      "chi_s": "CBD(6)",
+      "chi_e": "CBD(6)",
+      "lambda_rop_log2": 196.74,
+      "core_svp_c": 175.78,
+      "core_svp_q": 159.53,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 567,
+      "memory_log2": 144.22,
+      "union_bound_log2_dfp": -427.0,
+      "total_comm_bytes": 3168,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    },
+    {
+      "config_name": "Exp-HighRank-N256-k5-q3329-CBD2",
+      "N": 256,
+      "k": 5,
+      "n_eff": 1280,
+      "q": 3329,
+      "chi_s": "CBD(2)",
+      "chi_e": "CBD(2)",
+      "lambda_rop_log2": 346.45,
+      "core_svp_c": 326.75,
+      "core_svp_q": 296.54,
+      "best_attack": "primal_bdd",
+      "bkz_beta": 1071,
+      "memory_log2": 250.88,
+      "union_bound_log2_dfp": -186.1,
+      "total_comm_bytes": 4256,
+      "backend": "analytic_bkz_bdgl16_fallback"
+    }
+  ],
+  "detailed_records": [
+    {
+      "config_name": "Ref-ML-KEM-512-Uncomp",
+      "params": {
+        "N": 256,
+        "k": 2,
+        "q": 3329,
+        "n_eff": 512,
+        "chi_s": {
+          "family": "cbd",
+          "param": 3,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(3)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 3,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(3)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 512,
+        "m_pk": 512,
+        "m_ct": 768,
+        "m_max_used": 768,
+        "lambda_proxy_rop_log2": 137.26141915599996,
+        "lambda_proxy_core_svp_c": 117.02882885508988,
+        "lambda_proxy_core_svp_q": 106.11441442754494,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 363,
+        "best_memory_log2": 102.0975,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 147.235088353024,
+            "core_svp_classical": 118.55199999999999,
+            "core_svp_quantum": 107.59,
+            "memory_log2": 100.64499999999998,
+            "bkz_beta": 406,
+            "lattice_dim_d": 1028,
+            "samples_used_m": 515,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 137.26141915599996,
+            "core_svp_classical": 120.59599999999999,
+            "core_svp_quantum": 109.44500000000001,
+            "memory_log2": 102.0975,
+            "bkz_beta": 363,
+            "lattice_dim_d": 989,
+            "samples_used_m": 477,
+            "extra_params": {
+              "eta_bdd": 413,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 137.26141915599996,
+            "core_svp_classical": 120.59599999999999,
+            "core_svp_quantum": 109.44500000000001,
+            "memory_log2": 102.0975,
+            "bkz_beta": 363,
+            "lattice_dim_d": 989,
+            "samples_used_m": 477,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.3333620347709894
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 145.71191720811387,
+            "core_svp_classical": 117.02882885508988,
+            "core_svp_quantum": 106.11441442754494,
+            "memory_log2": 99.4,
+            "bkz_beta": 400,
+            "lattice_dim_d": 1022,
+            "samples_used_m": 510,
+            "extra_params": {
+              "req_samples_log2": 83.22882885508989,
+              "repetitions_log2": 0.22882885508988693
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 832,
+        "marginal_log2_fail_prob": -204.08620121093574,
+        "marginal_log2_fail_prob_avg_msg": -204.40994893404164,
+        "union_bound_log2_dfp": -196.08620121093574,
+        "union_bound_log2_dfp_avg_msg": -196.40994893404164,
+        "union_bound_dfp": 9.379327483309771e-60,
+        "noise_std_exact": 48.015622457696,
+        "max_possible_residual": 9219,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 800,
+        "ct_u_bytes": 768,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1152,
+        "total_comm_bytes": 1952
+      }
+    },
+    {
+      "config_name": "Ref-ML-KEM-768-Uncomp",
+      "params": {
+        "N": 256,
+        "k": 3,
+        "q": 3329,
+        "n_eff": 768,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 768,
+        "m_pk": 768,
+        "m_ct": 1024,
+        "m_max_used": 1024,
+        "lambda_proxy_rop_log2": 200.20473727877464,
+        "lambda_proxy_core_svp_c": 180.164,
+        "lambda_proxy_core_svp_q": 163.505,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 574,
+        "best_memory_log2": 146.9175,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 211.32909918870718,
+            "core_svp_classical": 182.208,
+            "core_svp_quantum": 165.36,
+            "memory_log2": 145.88,
+            "bkz_beta": 624,
+            "lattice_dim_d": 1467,
+            "samples_used_m": 698,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 200.20473727877464,
+            "core_svp_classical": 183.66799999999998,
+            "core_svp_quantum": 166.685,
+            "memory_log2": 146.9175,
+            "bkz_beta": 574,
+            "lattice_dim_d": 1422,
+            "samples_used_m": 654,
+            "extra_params": {
+              "eta_bdd": 629,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 200.20473727877464,
+            "core_svp_classical": 183.66799999999998,
+            "core_svp_quantum": 166.685,
+            "memory_log2": 146.9175,
+            "bkz_beta": 574,
+            "lattice_dim_d": 1422,
+            "samples_used_m": 654,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.0306390622295662
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 209.2850991887072,
+            "core_svp_classical": 180.164,
+            "core_svp_quantum": 163.505,
+            "memory_log2": 144.4275,
+            "bkz_beta": 617,
+            "lattice_dim_d": 1460,
+            "samples_used_m": 692,
+            "extra_params": {
+              "req_samples_log2": 127.48568058087349,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 832,
+        "marginal_log2_fail_prob": -308.98117085335207,
+        "marginal_log2_fail_prob_avg_msg": -309.46823336426485,
+        "union_bound_log2_dfp": -300.98117085335207,
+        "union_bound_log2_dfp_avg_msg": -301.46823336426485,
+        "union_bound_dfp": 2.486791894072103e-91,
+        "noise_std_exact": 39.20459156782532,
+        "max_possible_residual": 6146,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 1184,
+        "ct_u_bytes": 1152,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1536,
+        "total_comm_bytes": 2720
+      }
+    },
+    {
+      "config_name": "Ref-ML-KEM-1024-Uncomp",
+      "params": {
+        "N": 256,
+        "k": 4,
+        "q": 3329,
+        "n_eff": 1024,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 1024,
+        "m_pk": 1024,
+        "m_ct": 1280,
+        "m_max_used": 1280,
+        "lambda_proxy_rop_log2": 272.39484444875586,
+        "lambda_proxy_core_svp_c": 252.57999999999998,
+        "lambda_proxy_core_svp_q": 229.22500000000002,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 822,
+        "best_memory_log2": 198.17,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 284.63728722696817,
+            "core_svp_classical": 255.20799999999997,
+            "core_svp_quantum": 231.61,
+            "memory_log2": 197.755,
+            "bkz_beta": 874,
+            "lattice_dim_d": 1918,
+            "samples_used_m": 893,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 272.39484444875586,
+            "core_svp_classical": 255.79199999999997,
+            "core_svp_quantum": 232.14000000000001,
+            "memory_log2": 198.17,
+            "bkz_beta": 822,
+            "lattice_dim_d": 1874,
+            "samples_used_m": 850,
+            "extra_params": {
+              "eta_bdd": 876,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 272.39484444875586,
+            "core_svp_classical": 255.79199999999997,
+            "core_svp_quantum": 232.14000000000001,
+            "memory_log2": 198.17,
+            "bkz_beta": 822,
+            "lattice_dim_d": 1874,
+            "samples_used_m": 850,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.0306390622295662
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 282.0106671362469,
+            "core_svp_classical": 252.57999999999998,
+            "core_svp_quantum": 229.22500000000002,
+            "memory_log2": 195.8875,
+            "bkz_beta": 865,
+            "lattice_dim_d": 1910,
+            "samples_used_m": 886,
+            "extra_params": {
+              "req_samples_log2": 179.0852961244766,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 832,
+        "marginal_log2_fail_prob": -238.58873777702655,
+        "marginal_log2_fail_prob_avg_msg": -238.97715935051767,
+        "union_bound_log2_dfp": -230.58873777702655,
+        "union_bound_log2_dfp_avg_msg": -230.97715935051767,
+        "union_bound_dfp": 3.853658861209997e-70,
+        "noise_std_exact": 45.2658811910251,
+        "max_possible_residual": 8194,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 1568,
+        "ct_u_bytes": 1536,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1920,
+        "total_comm_bytes": 3488
+      }
+    },
+    {
+      "config_name": "Exp-Compact-N128-k4-q1229-CBD2",
+      "params": {
+        "N": 128,
+        "k": 4,
+        "q": 1229,
+        "n_eff": 512,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 512,
+        "m_pk": 512,
+        "m_ct": 640,
+        "m_max_used": 640,
+        "lambda_proxy_rop_log2": 147.08767004861951,
+        "lambda_proxy_core_svp_c": 127.89599999999999,
+        "lambda_proxy_core_svp_q": 116.07000000000001,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 395,
+        "best_memory_log2": 109.1525,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 158.44590850857116,
+            "core_svp_classical": 129.94,
+            "core_svp_quantum": 117.92500000000001,
+            "memory_log2": 108.73749999999998,
+            "bkz_beta": 445,
+            "lattice_dim_d": 995,
+            "samples_used_m": 482,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 147.08767004861951,
+            "core_svp_classical": 130.524,
+            "core_svp_quantum": 118.45500000000001,
+            "memory_log2": 109.1525,
+            "bkz_beta": 395,
+            "lattice_dim_d": 953,
+            "samples_used_m": 441,
+            "extra_params": {
+              "eta_bdd": 447,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 147.08767004861951,
+            "core_svp_classical": 130.524,
+            "core_svp_quantum": 118.45500000000001,
+            "memory_log2": 109.1525,
+            "bkz_beta": 395,
+            "lattice_dim_d": 953,
+            "samples_used_m": 441,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.0306390622295662
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 156.40190850857115,
+            "core_svp_classical": 127.89599999999999,
+            "core_svp_quantum": 116.07000000000001,
+            "memory_log2": 107.285,
+            "bkz_beta": 438,
+            "lattice_dim_d": 988,
+            "samples_used_m": 476,
+            "extra_params": {
+              "req_samples_log2": 90.85978527168672,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 307,
+        "marginal_log2_fail_prob": -68.27379111090505,
+        "marginal_log2_fail_prob_avg_msg": -68.57562220518447,
+        "union_bound_log2_dfp": -61.27379111090505,
+        "union_bound_log2_dfp_avg_msg": -61.57562220518447,
+        "union_bound_dfp": 3.587161481743861e-19,
+        "noise_std_exact": 32.01562118716424,
+        "max_possible_residual": 4098,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 11,
+        "seed_bytes": 32,
+        "pk_bytes": 736,
+        "ct_u_bytes": 704,
+        "ct_v_bytes": 176,
+        "ct_bytes": 880,
+        "total_comm_bytes": 1616
+      }
+    },
+    {
+      "config_name": "Exp-Compact-N128-k5-q2053-DG1.5",
+      "params": {
+        "N": 128,
+        "k": 5,
+        "q": 2053,
+        "n_eff": 640,
+        "chi_s": {
+          "family": "discrete_gaussian",
+          "param": 1.5,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(1.5)"
+        },
+        "chi_e": {
+          "family": "discrete_gaussian",
+          "param": 1.5,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(1.5)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 640,
+        "m_pk": 640,
+        "m_ct": 768,
+        "m_max_used": 768,
+        "lambda_proxy_rop_log2": 193.98703794563875,
+        "lambda_proxy_core_svp_c": 175.2,
+        "lambda_proxy_core_svp_q": 159.0,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 549,
+        "best_memory_log2": 142.56,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 206.0533909361377,
+            "core_svp_classical": 177.244,
+            "core_svp_quantum": 160.85500000000002,
+            "memory_log2": 142.3525,
+            "bkz_beta": 607,
+            "lattice_dim_d": 1286,
+            "samples_used_m": 645,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 193.98703794563875,
+            "core_svp_classical": 177.536,
+            "core_svp_quantum": 161.12,
+            "memory_log2": 142.56,
+            "bkz_beta": 549,
+            "lattice_dim_d": 1239,
+            "samples_used_m": 599,
+            "extra_params": {
+              "eta_bdd": 608,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 193.98703794563875,
+            "core_svp_classical": 177.536,
+            "core_svp_quantum": 161.12,
+            "memory_log2": 142.56,
+            "bkz_beta": 549,
+            "lattice_dim_d": 1239,
+            "samples_used_m": 599,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.6320580859017975
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 204.01151098801208,
+            "core_svp_classical": 175.2,
+            "core_svp_quantum": 159.0,
+            "memory_log2": 140.9,
+            "bkz_beta": 600,
+            "lattice_dim_d": 1280,
+            "samples_used_m": 640,
+            "extra_params": {
+              "req_samples_log2": 124.04193465823873,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 513,
+        "marginal_log2_fail_prob": -31.83708936111891,
+        "marginal_log2_fail_prob_avg_msg": -31.92139141137363,
+        "union_bound_log2_dfp": -24.83708936111891,
+        "union_bound_log2_dfp_avg_msg": -24.92139141137363,
+        "union_bound_dfp": 3.3364997551538116e-08,
+        "noise_std_exact": 80.51242140191786,
+        "max_possible_residual": 414738,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 992,
+        "ct_u_bytes": 960,
+        "ct_v_bytes": 192,
+        "ct_bytes": 1152,
+        "total_comm_bytes": 2144
+      }
+    },
+    {
+      "config_name": "Exp-Asym-N256-k2-q2053-CBD1-DG2.5",
+      "params": {
+        "N": 256,
+        "k": 2,
+        "q": 2053,
+        "n_eff": 512,
+        "chi_s": {
+          "family": "cbd",
+          "param": 1,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(1)"
+        },
+        "chi_e": {
+          "family": "discrete_gaussian",
+          "param": 2.5,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(2.5)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 512,
+        "m_pk": 512,
+        "m_ct": 768,
+        "m_max_used": 768,
+        "lambda_proxy_rop_log2": 146.67810837498044,
+        "lambda_proxy_core_svp_c": 128.188,
+        "lambda_proxy_core_svp_q": 116.33500000000001,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 388,
+        "best_memory_log2": 108.945,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 158.58619631038687,
+            "core_svp_classical": 130.232,
+            "core_svp_quantum": 118.19000000000001,
+            "memory_log2": 108.945,
+            "bkz_beta": 446,
+            "lattice_dim_d": 941,
+            "samples_used_m": 428,
+            "extra_params": {
+              "zeta": 3.5355339059327373
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 146.67810837498044,
+            "core_svp_classical": 130.232,
+            "core_svp_quantum": 118.19000000000001,
+            "memory_log2": 108.945,
+            "bkz_beta": 388,
+            "lattice_dim_d": 896,
+            "samples_used_m": 384,
+            "extra_params": {
+              "eta_bdd": 446,
+              "zeta": 3.5355339059327373
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 146.67810837498044,
+            "core_svp_classical": 130.232,
+            "core_svp_quantum": 118.19000000000001,
+            "memory_log2": 108.945,
+            "bkz_beta": 388,
+            "lattice_dim_d": 896,
+            "samples_used_m": 384,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 1.5
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 156.54510204156227,
+            "core_svp_classical": 128.188,
+            "core_svp_quantum": 116.33500000000001,
+            "memory_log2": 107.4925,
+            "bkz_beta": 439,
+            "lattice_dim_d": 935,
+            "samples_used_m": 423,
+            "extra_params": {
+              "req_samples_log2": 90.53731406552613,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 513,
+        "marginal_log2_fail_prob": -61.5465205484413,
+        "marginal_log2_fail_prob_avg_msg": -61.71218488882482,
+        "union_bound_log2_dfp": -53.5465205484413,
+        "union_bound_log2_dfp_avg_msg": -53.71218488882482,
+        "union_bound_dfp": 7.601357379811483e-17,
+        "noise_std_exact": 56.62375826453063,
+        "max_possible_residual": 30750,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 800,
+        "ct_u_bytes": 768,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1152,
+        "total_comm_bytes": 1952
+      }
+    },
+    {
+      "config_name": "Exp-NarrowS-N256-k3-q3329-DG0.6-DG2.0",
+      "params": {
+        "N": 256,
+        "k": 3,
+        "q": 3329,
+        "n_eff": 768,
+        "chi_s": {
+          "family": "discrete_gaussian",
+          "param": 0.6,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(0.6)"
+        },
+        "chi_e": {
+          "family": "discrete_gaussian",
+          "param": 2.0,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(2)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 768,
+        "m_pk": 768,
+        "m_ct": 1024,
+        "m_max_used": 1024,
+        "lambda_proxy_rop_log2": 200.7065170966202,
+        "lambda_proxy_core_svp_c": 181.624,
+        "lambda_proxy_core_svp_q": 164.83,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 572,
+        "best_memory_log2": 147.3325,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 212.86779464019867,
+            "core_svp_classical": 183.95999999999998,
+            "core_svp_quantum": 166.95000000000002,
+            "memory_log2": 147.125,
+            "bkz_beta": 630,
+            "lattice_dim_d": 1357,
+            "samples_used_m": 588,
+            "extra_params": {
+              "zeta": 3.3728104026271843
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 200.7065170966202,
+            "core_svp_classical": 184.25199999999998,
+            "core_svp_quantum": 167.215,
+            "memory_log2": 147.3325,
+            "bkz_beta": 572,
+            "lattice_dim_d": 1310,
+            "samples_used_m": 542,
+            "extra_params": {
+              "eta_bdd": 631,
+              "zeta": 3.3728104026271843
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 200.7065170966202,
+            "core_svp_classical": 184.25199999999998,
+            "core_svp_quantum": 167.215,
+            "memory_log2": 147.3325,
+            "bkz_beta": 572,
+            "lattice_dim_d": 1310,
+            "samples_used_m": 542,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 1.295707080873787
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 210.53377500432694,
+            "core_svp_classical": 181.624,
+            "core_svp_quantum": 164.83,
+            "memory_log2": 145.465,
+            "bkz_beta": 622,
+            "lattice_dim_d": 1350,
+            "samples_used_m": 582,
+            "extra_params": {
+              "req_samples_log2": 128.73458299412843,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 832,
+        "marginal_log2_fail_prob": -213.99334610856968,
+        "marginal_log2_fail_prob_avg_msg": -214.32831342825682,
+        "union_bound_log2_dfp": -205.99334610856968,
+        "union_bound_log2_dfp_avg_msg": -206.32831342825682,
+        "union_bound_dfp": 9.768410777969086e-63,
+        "noise_std_exact": 46.52274751440969,
+        "max_possible_residual": 294936,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 1184,
+        "ct_u_bytes": 1152,
+        "ct_v_bytes": 384,
+        "ct_bytes": 1536,
+        "total_comm_bytes": 2720
+      }
+    },
+    {
+      "config_name": "Exp-HighNoise-N256-k3-q6143-DG3.0",
+      "params": {
+        "N": 256,
+        "k": 3,
+        "q": 6143,
+        "n_eff": 768,
+        "chi_s": {
+          "family": "discrete_gaussian",
+          "param": 3.0,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(3)"
+        },
+        "chi_e": {
+          "family": "discrete_gaussian",
+          "param": 3.0,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(3)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 768,
+        "m_pk": 768,
+        "m_ct": 1024,
+        "m_max_used": 1024,
+        "lambda_proxy_rop_log2": 244.22490448989916,
+        "lambda_proxy_core_svp_c": 225.13199999999998,
+        "lambda_proxy_core_svp_q": 204.315,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 721,
+        "best_memory_log2": 178.25,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 256.6378378436294,
+            "core_svp_classical": 227.468,
+            "core_svp_quantum": 206.435,
+            "memory_log2": 178.0425,
+            "bkz_beta": 779,
+            "lattice_dim_d": 1651,
+            "samples_used_m": 882,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 244.22490448989916,
+            "core_svp_classical": 227.76,
+            "core_svp_quantum": 206.70000000000002,
+            "memory_log2": 178.25,
+            "bkz_beta": 721,
+            "lattice_dim_d": 1603,
+            "samples_used_m": 835,
+            "extra_params": {
+              "eta_bdd": 780,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 244.22490448989916,
+            "core_svp_classical": 227.76,
+            "core_svp_quantum": 206.70000000000002,
+            "memory_log2": 178.25,
+            "bkz_beta": 721,
+            "lattice_dim_d": 1603,
+            "samples_used_m": 835,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 3.6320580859017975
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 254.30183784362941,
+            "core_svp_classical": 225.13199999999998,
+            "core_svp_quantum": 204.315,
+            "memory_log2": 176.3825,
+            "bkz_beta": 771,
+            "lattice_dim_d": 1643,
+            "samples_used_m": 875,
+            "extra_params": {
+              "req_samples_log2": 159.07118663583898,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 1536,
+        "marginal_log2_fail_prob": -16.111515809478263,
+        "marginal_log2_fail_prob_avg_msg": -16.11611011041238,
+        "union_bound_log2_dfp": -8.111515809478263,
+        "union_bound_log2_dfp_avg_msg": -8.116110110412379,
+        "union_bound_dfp": 0.0036156836971652606,
+        "noise_std_exact": 352.7392804891454,
+        "max_possible_residual": 1990692,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "sizes": {
+        "bits_per_coeff": 13,
+        "seed_bytes": 32,
+        "pk_bytes": 1280,
+        "ct_u_bytes": 1248,
+        "ct_v_bytes": 416,
+        "ct_bytes": 1664,
+        "total_comm_bytes": 2944
+      }
+    },
+    {
+      "config_name": "Exp-LargeQ-N256-k3-q12289-CBD6",
+      "params": {
+        "N": 256,
+        "k": 3,
+        "q": 12289,
+        "n_eff": 768,
+        "chi_s": {
+          "family": "cbd",
+          "param": 6,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(6)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 6,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(6)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 768,
+        "m_pk": 768,
+        "m_ct": 1024,
+        "m_max_used": 1024,
+        "lambda_proxy_rop_log2": 196.73524354481765,
+        "lambda_proxy_core_svp_c": 175.784,
+        "lambda_proxy_core_svp_q": 159.53,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 567,
+        "best_memory_log2": 144.22,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 206.84138700501813,
+            "core_svp_classical": 177.536,
+            "core_svp_quantum": 161.12,
+            "memory_log2": 142.56,
+            "bkz_beta": 608,
+            "lattice_dim_d": 1566,
+            "samples_used_m": 797,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 196.73524354481765,
+            "core_svp_classical": 179.87199999999999,
+            "core_svp_quantum": 163.24,
+            "memory_log2": 144.22,
+            "bkz_beta": 567,
+            "lattice_dim_d": 1526,
+            "samples_used_m": 758,
+            "extra_params": {
+              "eta_bdd": 616,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 196.73524354481765,
+            "core_svp_classical": 179.87199999999999,
+            "core_svp_quantum": 163.24,
+            "memory_log2": 144.22,
+            "bkz_beta": 567,
+            "lattice_dim_d": 1526,
+            "samples_used_m": 758,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.838528743648605
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 205.08788184573618,
+            "core_svp_classical": 175.784,
+            "core_svp_quantum": 159.53,
+            "memory_log2": 141.315,
+            "bkz_beta": 602,
+            "lattice_dim_d": 1559,
+            "samples_used_m": 791,
+            "extra_params": {
+              "req_samples_log2": 124.1128195921838,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 3072,
+        "marginal_log2_fail_prob": -435.00020216865977,
+        "marginal_log2_fail_prob_avg_msg": -435.18459097790907,
+        "union_bound_log2_dfp": -427.00020216865977,
+        "union_bound_log2_dfp_avg_msg": -427.18459097790907,
+        "union_bound_dfp": 2.884901520874879e-129,
+        "noise_std_exact": 117.58826472059191,
+        "max_possible_residual": 55302,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 14,
+        "seed_bytes": 32,
+        "pk_bytes": 1376,
+        "ct_u_bytes": 1344,
+        "ct_v_bytes": 448,
+        "ct_bytes": 1792,
+        "total_comm_bytes": 3168
+      }
+    },
+    {
+      "config_name": "Exp-HighRank-N256-k5-q3329-CBD2",
+      "params": {
+        "N": 256,
+        "k": 5,
+        "q": 3329,
+        "n_eff": 1280,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "security": {
+        "supported": true,
+        "backend": "analytic_bkz_bdgl16_fallback",
+        "cost_model": "BDGL16 (0.292*beta + 16.4 + log2(8*(d-beta+1)))",
+        "n_eff": 1280,
+        "m_pk": 1280,
+        "m_ct": 1536,
+        "m_max_used": 1536,
+        "lambda_proxy_rop_log2": 346.4506916194309,
+        "lambda_proxy_core_svp_c": 326.748,
+        "lambda_proxy_core_svp_q": 296.535,
+        "best_attack": "primal_bdd",
+        "best_bkz_beta": 1071,
+        "best_memory_log2": 250.875,
+        "attacks": {
+          "primal_usvp": {
+            "attack_name": "primal_usvp",
+            "rop_log2": 359.338295326472,
+            "core_svp_classical": 329.668,
+            "core_svp_quantum": 299.185,
+            "memory_log2": 250.6675,
+            "bkz_beta": 1129,
+            "lattice_dim_d": 2363,
+            "samples_used_m": 1082,
+            "extra_params": {
+              "zeta": 1.0
+            }
+          },
+          "primal_bdd": {
+            "attack_name": "primal_bdd",
+            "rop_log2": 346.4506916194309,
+            "core_svp_classical": 329.96,
+            "core_svp_quantum": 299.45,
+            "memory_log2": 250.875,
+            "bkz_beta": 1071,
+            "lattice_dim_d": 2315,
+            "samples_used_m": 1035,
+            "extra_params": {
+              "eta_bdd": 1130,
+              "zeta": 1.0
+            }
+          },
+          "primal_hybrid": {
+            "attack_name": "primal_hybrid",
+            "rop_log2": 346.4506916194309,
+            "core_svp_classical": 329.96,
+            "core_svp_quantum": 299.45,
+            "memory_log2": 250.875,
+            "bkz_beta": 1071,
+            "lattice_dim_d": 2315,
+            "samples_used_m": 1035,
+            "extra_params": {
+              "guessed_coords_h": 0,
+              "secret_entropy_bits": 2.0306390622295662
+            }
+          },
+          "dual_distinguish": {
+            "attack_name": "dual_distinguish",
+            "rop_log2": 356.4194630279043,
+            "core_svp_classical": 326.748,
+            "core_svp_quantum": 296.535,
+            "memory_log2": 248.5925,
+            "bkz_beta": 1119,
+            "lattice_dim_d": 2354,
+            "samples_used_m": 1074,
+            "extra_params": {
+              "req_samples_log2": 230.9226822458929,
+              "repetitions_log2": 0.0
+            }
+          }
+        },
+        "limitations": [
+          "Flattened-LWE proxy (n_eff = k*N); negacyclic ring/module block correlations are not modeled.",
+          "SageMath official lattice-estimator unavailable on host; uses analytic GSA + BKZ-2.0 + BDGL16 ROP estimator.",
+          "Does not model MATZOV (2022) dual-FFT improvements, algebraic attacks, or side-channel leakage.",
+          "Estimated attack cost (log2 ROP) is distinct from NIST security categories and formal security proofs."
+        ],
+        "unsupported_reason": null
+      },
+      "dfp": {
+        "tau_worst_case": 832,
+        "marginal_log2_fail_prob": -194.10127659762554,
+        "marginal_log2_fail_prob_avg_msg": -194.42305102285658,
+        "union_bound_log2_dfp": -186.10127659762554,
+        "union_bound_log2_dfp_avg_msg": -186.42305102285658,
+        "union_bound_dfp": 9.504592742947975e-57,
+        "noise_std_exact": 50.60632371551998,
+        "max_possible_residual": 10242,
+        "deterministic_zero_failure": false,
+        "method": "esscher_tilted_exact"
+      },
+      "sizes": {
+        "bits_per_coeff": 12,
+        "seed_bytes": 32,
+        "pk_bytes": 1952,
+        "ct_u_bytes": 1920,
+        "ct_v_bytes": 384,
+        "ct_bytes": 2304,
+        "total_comm_bytes": 4256
+      }
+    }
+  ]
+}

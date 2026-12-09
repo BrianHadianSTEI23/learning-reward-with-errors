@@ -1,0 +1,903 @@
+{
+  "experiment": "Experiment B \u2014 Correctness & DFP Validation",
+  "runtime_seconds": 8.59449846500138,
+  "mc_validation": [
+    {
+      "name": "Small-CBD2-q101",
+      "params": {
+        "N": 32,
+        "k": 2,
+        "q": 101,
+        "n_eff": 64,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "convolution": {
+        "tau_worst_case": 25,
+        "marginal_log2_fail_prob": -5.00072967534643,
+        "marginal_log2_fail_prob_avg_msg": -5.233917714875994,
+        "union_bound_log2_dfp": -0.000729675346430092,
+        "union_bound_log2_dfp_avg_msg": -0.2339177148759939,
+        "union_bound_dfp": 0.9994943554722022,
+        "noise_std_exact": 11.357816691600547,
+        "max_possible_residual": 514,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "monte_carlo": {
+        "n_trials": 6000,
+        "frame_failures": 3267,
+        "bit_failures": 5095,
+        "total_bits": 192000,
+        "empirical_joint_dfp": 0.5445,
+        "empirical_joint_dfp_ci95": [
+          0.5318742200637776,
+          0.5570688347558097
+        ],
+        "empirical_marginal_ber": 0.026536458333333332,
+        "empirical_residual_std": 11.369460189472496,
+        "seed": 100
+      },
+      "exact_marginal_ber_avg_msg": 0.026572583044705805,
+      "exact_union_bound_dfp_avg_msg": 0.8503226574305858,
+      "exact_union_bound_dfp_wc": 0.9994943554722022,
+      "full_pke_pipeline_check": {
+        "n_trials": 200,
+        "frame_failures": 116,
+        "bit_failures": 181,
+        "total_bits": 6400,
+        "empirical_joint_dfp": 0.58,
+        "empirical_joint_dfp_ci95": [
+          0.5107207393958046,
+          0.6462640083838327
+        ],
+        "empirical_marginal_ber": 0.02828125,
+        "empirical_residual_std": 11.524369559763345,
+        "seed": 999
+      }
+    },
+    {
+      "name": "Small-CBD2-q113",
+      "params": {
+        "N": 32,
+        "k": 2,
+        "q": 113,
+        "n_eff": 64,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "convolution": {
+        "tau_worst_case": 28,
+        "marginal_log2_fail_prob": -5.989396834049774,
+        "marginal_log2_fail_prob_avg_msg": -6.242516155231308,
+        "union_bound_log2_dfp": -0.9893968340497743,
+        "union_bound_log2_dfp_avg_msg": -1.242516155231308,
+        "union_bound_dfp": 0.503688314423489,
+        "noise_std_exact": 11.357816691600547,
+        "max_possible_residual": 514,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "monte_carlo": {
+        "n_trials": 6000,
+        "frame_failures": 1987,
+        "bit_failures": 2511,
+        "total_bits": 192000,
+        "empirical_joint_dfp": 0.33116666666666666,
+        "empirical_joint_dfp_ci95": [
+          0.3193695760402303,
+          0.34317980773414436
+        ],
+        "empirical_marginal_ber": 0.013078125,
+        "empirical_residual_std": 11.360868511400584,
+        "seed": 101
+      },
+      "exact_marginal_ber_avg_msg": 0.013207340934150847,
+      "exact_union_bound_dfp_avg_msg": 0.4226349098928271,
+      "exact_union_bound_dfp_wc": 0.503688314423489,
+      "full_pke_pipeline_check": null
+    },
+    {
+      "name": "Small-CBD3-q157",
+      "params": {
+        "N": 32,
+        "k": 2,
+        "q": 157,
+        "n_eff": 64,
+        "chi_s": {
+          "family": "cbd",
+          "param": 3,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(3)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 3,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(3)"
+        }
+      },
+      "convolution": {
+        "tau_worst_case": 39,
+        "marginal_log2_fail_prob": -5.379548618269895,
+        "marginal_log2_fail_prob_avg_msg": -5.540797407345251,
+        "union_bound_log2_dfp": -0.3795486182698946,
+        "union_bound_log2_dfp_avg_msg": -0.5407974073452513,
+        "union_bound_dfp": 0.7686780523815864,
+        "noise_std_exact": 17.014699527173555,
+        "max_possible_residual": 1155,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "monte_carlo": {
+        "n_trials": 6000,
+        "frame_failures": 2833,
+        "bit_failures": 4125,
+        "total_bits": 192000,
+        "empirical_joint_dfp": 0.4721666666666667,
+        "empirical_joint_dfp_ci95": [
+          0.4595566088137245,
+          0.4848123419170953
+        ],
+        "empirical_marginal_ber": 0.021484375,
+        "empirical_residual_std": 16.96881361252656,
+        "seed": 102
+      },
+      "exact_marginal_ber_avg_msg": 0.02148096465379717,
+      "exact_union_bound_dfp_avg_msg": 0.6873908689215095,
+      "exact_union_bound_dfp_wc": 0.7686780523815864,
+      "full_pke_pipeline_check": null
+    },
+    {
+      "name": "Small-DG1.2-q131",
+      "params": {
+        "N": 32,
+        "k": 2,
+        "q": 131,
+        "n_eff": 64,
+        "chi_s": {
+          "family": "discrete_gaussian",
+          "param": 1.2,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(1.2)"
+        },
+        "chi_e": {
+          "family": "discrete_gaussian",
+          "param": 1.2,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(1.2)"
+        }
+      },
+      "convolution": {
+        "tau_worst_case": 33,
+        "marginal_log2_fail_prob": -4.410644380310066,
+        "marginal_log2_fail_prob_avg_msg": -4.459731212283456,
+        "union_bound_log2_dfp": 0.0,
+        "union_bound_log2_dfp_avg_msg": 0.0,
+        "union_bound_dfp": 1.0,
+        "noise_std_exact": 16.335874631394184,
+        "max_possible_residual": 28815,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "monte_carlo": {
+        "n_trials": 6000,
+        "frame_failures": 4374,
+        "bit_failures": 8749,
+        "total_bits": 192000,
+        "empirical_joint_dfp": 0.729,
+        "empirical_joint_dfp_ci95": [
+          0.7176095316412545,
+          0.7400974246213408
+        ],
+        "empirical_marginal_ber": 0.04556770833333333,
+        "empirical_residual_std": 16.33941904056975,
+        "seed": 103
+      },
+      "exact_marginal_ber_avg_msg": 0.045445107230418814,
+      "exact_union_bound_dfp_avg_msg": 1.0,
+      "exact_union_bound_dfp_wc": 1.0,
+      "full_pke_pipeline_check": null
+    },
+    {
+      "name": "Small-Mix-CBD2-DG1.5-q137",
+      "params": {
+        "N": 32,
+        "k": 2,
+        "q": 137,
+        "n_eff": 64,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "discrete_gaussian",
+          "param": 1.5,
+          "tail_sigma_mult": 12.0,
+          "label": "DG(1.5)"
+        }
+      },
+      "convolution": {
+        "tau_worst_case": 34,
+        "marginal_log2_fail_prob": -4.336026970443662,
+        "marginal_log2_fail_prob_avg_msg": -4.481879176519814,
+        "union_bound_log2_dfp": 0.0,
+        "union_bound_log2_dfp_avg_msg": 0.0,
+        "union_bound_dfp": 1.0,
+        "noise_std_exact": 17.03672503740082,
+        "max_possible_residual": 4626,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "monte_carlo": {
+        "n_trials": 6000,
+        "frame_failures": 4371,
+        "bit_failures": 8713,
+        "total_bits": 192000,
+        "empirical_joint_dfp": 0.7285,
+        "empirical_joint_dfp_ci95": [
+          0.717103349126597,
+          0.7396042469694861
+        ],
+        "empirical_marginal_ber": 0.04538020833333333,
+        "empirical_residual_std": 17.068711933925574,
+        "seed": 104
+      },
+      "exact_marginal_ber_avg_msg": 0.0447527709810069,
+      "exact_union_bound_dfp_avg_msg": 1.0,
+      "exact_union_bound_dfp_wc": 1.0,
+      "full_pke_pipeline_check": null
+    },
+    {
+      "name": "Med-CBD2-q257",
+      "params": {
+        "N": 64,
+        "k": 3,
+        "q": 257,
+        "n_eff": 192,
+        "chi_s": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        },
+        "chi_e": {
+          "family": "cbd",
+          "param": 2,
+          "tail_sigma_mult": 12.0,
+          "label": "CBD(2)"
+        }
+      },
+      "convolution": {
+        "tau_worst_case": 64,
+        "marginal_log2_fail_prob": -9.649116032970738,
+        "marginal_log2_fail_prob_avg_msg": -9.836926804114174,
+        "union_bound_log2_dfp": -3.6491160329707384,
+        "union_bound_log2_dfp_avg_msg": -3.8369268041141744,
+        "union_bound_dfp": 0.07970886340348893,
+        "noise_std_exact": 19.621416870348583,
+        "max_possible_residual": 1538,
+        "deterministic_zero_failure": false,
+        "method": "direct_convolution"
+      },
+      "monte_carlo": {
+        "n_trials": 4000,
+        "frame_failures": 253,
+        "bit_failures": 258,
+        "total_bits": 256000,
+        "empirical_joint_dfp": 0.06325,
+        "empirical_joint_dfp_ci95": [
+          0.05611774113251229,
+          0.07122033258104195
+        ],
+        "empirical_marginal_ber": 0.0010078125,
+        "empirical_residual_std": 19.64130403559677,
+        "seed": 105
+      },
+      "exact_marginal_ber_avg_msg": 0.001093427435780739,
+      "exact_union_bound_dfp_avg_msg": 0.0699793558899673,
+      "exact_union_bound_dfp_wc": 0.07970886340348893,
+      "full_pke_pipeline_check": null
+    }
+  ],
+  "crypto_scale_sweep_N256_k3": [
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 1,
+      "dist_std": 0.7071067811865476,
+      "noise_std": 19.60867155112758,
+      "union_bound_log2_dfp": -170.5244805824891,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 2,
+      "dist_std": 1.0,
+      "noise_std": 39.20459156782532,
+      "union_bound_log2_dfp": -38.96469531946173,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 3,
+      "dist_std": 1.224744871391589,
+      "noise_std": 58.80051020186815,
+      "union_bound_log2_dfp": -14.249227552561575,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 4,
+      "dist_std": 1.4142135623730951,
+      "noise_std": 78.39642849007855,
+      "union_bound_log2_dfp": -5.366099398201474,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 5,
+      "dist_std": 1.5811388300841898,
+      "noise_std": 97.99234663992898,
+      "union_bound_log2_dfp": -1.1356808889752283,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 6,
+      "dist_std": 1.7320508075688772,
+      "noise_std": 117.58826472059191,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "cbd",
+      "param": 8,
+      "dist_std": 2.0,
+      "noise_std": 156.7801007781281,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 0.6,
+      "dist_std": 0.5929772982323996,
+      "noise_std": 13.79346656372137,
+      "union_bound_log2_dfp": -304.4841866094584,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 0.8,
+      "dist_std": 0.7999340580312722,
+      "noise_std": 25.091394633339114,
+      "union_bound_log2_dfp": -98.99392455934989,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 1.0,
+      "dist_std": 0.9999998943838585,
+      "noise_std": 39.20458328924435,
+      "union_bound_log2_dfp": -38.601045667110064,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 1.25,
+      "dist_std": 1.249999999996893,
+      "noise_std": 61.24999999969558,
+      "union_bound_log2_dfp": -12.633479632520878,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 1.5,
+      "dist_std": 1.5000000000000002,
+      "noise_std": 88.19438757653461,
+      "union_bound_log2_dfp": -2.909038349047691,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 2.0,
+      "dist_std": 1.9999999999999998,
+      "noise_std": 156.78010077812806,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 2.5,
+      "dist_std": 2.5,
+      "noise_std": 244.96173170517883,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 3.0,
+      "dist_std": 3.0,
+      "noise_std": 352.7392804891454,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 1229,
+      "family": "discrete_gaussian",
+      "param": 4.0,
+      "dist_std": 4.0,
+      "noise_std": 627.0821317817946,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 1,
+      "dist_std": 0.7071067811865476,
+      "noise_std": 19.60867155112758,
+      "union_bound_log2_dfp": -476.4910215639171,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 2,
+      "dist_std": 1.0,
+      "noise_std": 39.20459156782532,
+      "union_bound_log2_dfp": -115.99967218892753,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 3,
+      "dist_std": 1.224744871391589,
+      "noise_std": 58.80051020186815,
+      "union_bound_log2_dfp": -49.409626686541536,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 4,
+      "dist_std": 1.4142135623730951,
+      "noise_std": 78.39642849007855,
+      "union_bound_log2_dfp": -25.59368746045562,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 5,
+      "dist_std": 1.5811388300841898,
+      "noise_std": 97.99234663992898,
+      "union_bound_log2_dfp": -14.364347678675749,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 6,
+      "dist_std": 1.7320508075688772,
+      "noise_std": 117.58826472059191,
+      "union_bound_log2_dfp": -8.158336318959606,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "cbd",
+      "param": 8,
+      "dist_std": 2.0,
+      "noise_std": 156.7801007781281,
+      "union_bound_log2_dfp": -1.83711194278761,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 0.6,
+      "dist_std": 0.5929772982323996,
+      "noise_std": 13.79346656372137,
+      "union_bound_log2_dfp": -741.5622525806776,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 0.8,
+      "dist_std": 0.7999340580312722,
+      "noise_std": 25.091394633339114,
+      "union_bound_log2_dfp": -266.92492387129647,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 1.0,
+      "dist_std": 0.9999998943838585,
+      "noise_std": 39.20458328924435,
+      "union_bound_log2_dfp": -113.37872911799927,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 1.25,
+      "dist_std": 1.249999999996893,
+      "noise_std": 61.24999999969558,
+      "union_bound_log2_dfp": -44.859841174505846,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 1.5,
+      "dist_std": 1.5000000000000002,
+      "noise_std": 88.19438757653461,
+      "union_bound_log2_dfp": -19.01926883975268,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 2.0,
+      "dist_std": 1.9999999999999998,
+      "noise_std": 156.78010077812806,
+      "union_bound_log2_dfp": -1.8345943576854253,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 2.5,
+      "dist_std": 2.5,
+      "noise_std": 244.96173170517883,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 3.0,
+      "dist_std": 3.0,
+      "noise_std": 352.7392804891454,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 2053,
+      "family": "discrete_gaussian",
+      "param": 4.0,
+      "dist_std": 4.0,
+      "noise_std": 627.0821317817946,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 1,
+      "dist_std": 0.7071067811865476,
+      "noise_std": 19.60867155112758,
+      "union_bound_log2_dfp": -1232.4445674613066,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 2,
+      "dist_std": 1.0,
+      "noise_std": 39.20459156782532,
+      "union_bound_log2_dfp": -300.98117085335207,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 3,
+      "dist_std": 1.224744871391589,
+      "noise_std": 58.80051020186815,
+      "union_bound_log2_dfp": -134.79856049096003,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 4,
+      "dist_std": 1.4142135623730951,
+      "noise_std": 78.39642849007855,
+      "union_bound_log2_dfp": -74.84247347609112,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 5,
+      "dist_std": 1.5811388300841898,
+      "noise_std": 97.99234663992898,
+      "union_bound_log2_dfp": -46.46336175898655,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 6,
+      "dist_std": 1.7320508075688772,
+      "noise_std": 117.58826472059191,
+      "union_bound_log2_dfp": -30.790877307284774,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "cbd",
+      "param": 8,
+      "dist_std": 2.0,
+      "noise_std": 156.7801007781281,
+      "union_bound_log2_dfp": -14.923029407633049,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 0.6,
+      "dist_std": 0.5929772982323996,
+      "noise_std": 13.79346656372137,
+      "union_bound_log2_dfp": -1593.4850115817492,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 0.8,
+      "dist_std": 0.7999340580312722,
+      "noise_std": 25.091394633339114,
+      "union_bound_log2_dfp": -630.3629067605439,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 1.0,
+      "dist_std": 0.9999998943838585,
+      "noise_std": 39.20458328924435,
+      "union_bound_log2_dfp": -286.1597380673774,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 1.25,
+      "dist_std": 1.249999999996893,
+      "noise_std": 61.24999999969558,
+      "union_bound_log2_dfp": -122.18547679496467,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 1.5,
+      "dist_std": 1.5000000000000002,
+      "noise_std": 88.19438757653461,
+      "union_bound_log2_dfp": -58.01086762337526,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 2.0,
+      "dist_std": 1.9999999999999998,
+      "noise_std": 156.78010077812806,
+      "union_bound_log2_dfp": -14.902754139804351,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 2.5,
+      "dist_std": 2.5,
+      "noise_std": 244.96173170517883,
+      "union_bound_log2_dfp": -2.4811996022720404,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 3.0,
+      "dist_std": 3.0,
+      "noise_std": 352.7392804891454,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 3329,
+      "family": "discrete_gaussian",
+      "param": 4.0,
+      "dist_std": 4.0,
+      "noise_std": 627.0821317817946,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 1,
+      "dist_std": 0.7071067811865476,
+      "noise_std": 19.60867155112758,
+      "union_bound_log2_dfp": -4587.829605447688,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 2,
+      "dist_std": 1.0,
+      "noise_std": 39.20459156782532,
+      "union_bound_log2_dfp": -938.1001634921392,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 3,
+      "dist_std": 1.224744871391589,
+      "noise_std": 58.80051020186815,
+      "union_bound_log2_dfp": -436.6888556023295,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 4,
+      "dist_std": 1.4142135623730951,
+      "noise_std": 78.39642849007855,
+      "union_bound_log2_dfp": -252.6731872753303,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 5,
+      "dist_std": 1.5811388300841898,
+      "noise_std": 97.99234663992898,
+      "union_bound_log2_dfp": -163.8081808448195,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 6,
+      "dist_std": 1.7320508075688772,
+      "noise_std": 117.58826472059191,
+      "union_bound_log2_dfp": -114.03299296470246,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "cbd",
+      "param": 8,
+      "dist_std": 2.0,
+      "noise_std": 156.7801007781281,
+      "union_bound_log2_dfp": -63.098638018500694,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 0.6,
+      "dist_std": 0.5929772982323996,
+      "noise_std": 13.79346656372137,
+      "union_bound_log2_dfp": -3818.124654264021,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 0.8,
+      "dist_std": 0.7999340580312722,
+      "noise_std": 25.091394633339114,
+      "union_bound_log2_dfp": -1681.4380132028457,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 1.0,
+      "dist_std": 0.9999998943838585,
+      "noise_std": 39.20458328924435,
+      "union_bound_log2_dfp": -833.52693927609,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 1.25,
+      "dist_std": 1.249999999996893,
+      "noise_std": 61.24999999969558,
+      "union_bound_log2_dfp": -387.5258172177813,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 1.5,
+      "dist_std": 1.5000000000000002,
+      "noise_std": 88.19438757653461,
+      "union_bound_log2_dfp": -197.84506830534056,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 2.0,
+      "dist_std": 1.9999999999999998,
+      "noise_std": 156.78010077812806,
+      "union_bound_log2_dfp": -62.8671838479122,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 2.5,
+      "dist_std": 2.5,
+      "noise_std": 244.96173170517883,
+      "union_bound_log2_dfp": -23.019407000034228,
+      "method": "esscher_tilted_exact"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 3.0,
+      "dist_std": 3.0,
+      "noise_std": 352.7392804891454,
+      "union_bound_log2_dfp": -8.111515809478263,
+      "method": "direct_convolution"
+    },
+    {
+      "q": 6143,
+      "family": "discrete_gaussian",
+      "param": 4.0,
+      "dist_std": 4.0,
+      "noise_std": 627.0821317817946,
+      "union_bound_log2_dfp": 0.0,
+      "method": "direct_convolution"
+    }
+  ]
+}
