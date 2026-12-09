@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+research/reports/*.aux
+research/reports/*.bbl
+research/reports/*.blg
+research/reports/*.log
+research/reports/*.out
+research/reports/*.toc
+research/reports/*.fls
+research/reports/*.fdb_latexmk

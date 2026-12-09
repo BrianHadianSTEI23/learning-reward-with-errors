@@ -1,0 +1,97 @@
+# Experiment Configuration for Paper 1:
+# Surrogate-Assisted Reinforcement Learning for Multi-Objective Distribution
+# Selection in Experimental Module-LWE Constructions
+
+project:
+  name: "learning-reward-with-errors"
+  seed: 42
+  device: "auto"  # Uses CUDA (RTX 3050) when available, else CPU
+
+design_space:
+  N_values: [128, 256]
+  k_values: [2, 3, 4, 5]
+  q_values: [1229, 2053, 3329, 4093, 5119, 6143, 7681, 12289]
+  distributions:
+    cbd_eta_values: [1, 2, 3, 4, 5, 6, 8]
+    gaussian_sigma_values: [0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0]
+  gaussian_tail_sigma_mult: 12.0  # Truncation at +/- ceil(12 * sigma); omitted tail < 1e-31
+
+constraints:
+  # Feasibility thresholds on exact evaluator outputs
+  lambda_min_bits: 128.0          # Minimum estimated attack cost log2(ROP) under BDGL16
+  max_log2_dfp: -128.0            # Maximum union-bound log2(DFP_UB) <= -128 (epsilon = 2^-128)
+
+security:
+  cost_model: "BDGL16"            # Classical sieving ROP model (Becker-Ducas-Gama-Laarhoven 2016)
+  prefer_official_estimator: true # Uses official Sage Lattice Estimator if available; falls back transparently
+  sample_mode: "conservative_ct"  # Evaluates both m_pk = k*N and m_ct = (k+1)*N, taking minimum ROP
+
+surrogate:
+  dataset_size: 800               # Stratified Latin-style sample of exact evaluations
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  ensemble_size: 5                # M=5 independent MLPs for epistemic uncertainty estimation
+  hidden_dims: [128, 128, 64]
+  dropout: 0.05
+  lr: 0.002
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 250
+  patience: 25
+  seeds: [42, 43, 44, 45, 46]
+
+optimization:
+  exact_eval_budget: 180          # Shared exact-evaluation budget per algorithm per seed
+  seeds: [42, 101, 202]           # Multiple independent runs for empirical comparison
+  nsga2:
+    population_size: 30
+    generations: 6                # 30 * 6 = 180 exact evaluations
+    crossover_prob: 0.9
+    mutation_prob: 0.25
+  ppo:
+    initial_exact_warmstart: 40   # Initial exact evaluations to train/fine-tune online surrogate
+    exact_verify_per_round: 14    # Verified candidates per surrogate-guided RL round (10 rounds -> 140 + 40 = 180)
+    rounds: 10
+    rl_steps_per_round: 320       # Surrogate environment steps per round
+    episode_length: 8
+    lr: 0.001
+    gamma: 0.95
+    gae_lambda: 0.95
+    clip_eps: 0.2
+    entropy_coef: 0.03
+    value_coef: 0.5
+    ppo_epochs: 4
+    uncertainty_bonus: 0.35       # Epistemic std weight for exploration/acquisition
+
+reference_profiles:
+  ml_kem_512:
+    N: 256
+    k: 2
+    q: 3329
+    eta1: 3
+    eta2: 2
+    du: 10
+    dv: 4
+    fips203_pk_bytes: 800
+    fips203_ct_bytes: 768
+  ml_kem_768:
+    N: 256
+    k: 3
+    q: 3329
+    eta1: 2
+    eta2: 2
+    du: 10
+    dv: 4
+    fips203_pk_bytes: 1184
+    fips203_ct_bytes: 1088
+  ml_kem_1024:
+    N: 256
+    k: 4
+    q: 3329
+    eta1: 2
+    eta2: 2
+    du: 11
+    dv: 5
+    fips203_pk_bytes: 1568
+    fips203_ct_bytes: 1568
