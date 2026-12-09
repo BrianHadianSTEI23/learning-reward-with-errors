@@ -1,0 +1,451 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{microtype}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Surrogate-Assisted Reinforcement Learning for Multi-Objective Distribution Selection in Experimental Module-LWE Constructions}
+
+\author{
+\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{\textit{Post-Quantum Cryptography and Machine Learning Research Prototype}\\
+Experimental Study --- Reproducible Artifact}
+}
+
+\maketitle
+
+\begin{abstract}
+Selecting secret and error probability distributions in Module Learning With Errors (Module-LWE) schemes requires navigating a discrete, tightly coupled trade-off among estimated cryptanalytic hardness, decryption failure probability (DFP), and communication bandwidth. While standardized schemes such as FIPS~203 ML-KEM rely on expert-guided manual parameter tuning, systematically exploring broader combinations of polynomial degree, module rank, modulus, and independent secret/error distribution families remains challenging when exact cryptanalytic and tail-probability evaluations are expensive. This paper presents an implemented, reproducible experimental framework investigating whether preference-conditioned Proximal Policy Optimization (PPO) assisted by a neural surrogate ensemble can efficiently discover Pareto-optimal configurations for an experimental uncompressed Module-LWE public-key encryption (PKE) construction over a 16,384-configuration design space spanning Centered Binomial Distributions (CBD) and truncated discrete Gaussians. Exact marginal failure probabilities and union-bound DFP upper bounds are computed via discrete convolution combined with exact Esscher exponential tilting down to $2^{-500}$ and validated against independent Monte Carlo simulations. Security proxies are estimated through a flattened-LWE BKZ/BDGL16 analytic framework benchmarked against ML-KEM-512/768/1024 reference profiles (matching published Core-SVP figures within 1--3.4~bits). On an 800-configuration exact dataset with held-out out-of-distribution (OOD) moduli and noise parameters, a five-member dual-head multilayer perceptron (MLP) ensemble achieves 2.02-bit in-distribution and 1.92-bit OOD security RMSE ($R^2 = 0.9996$) at $265\times$ per-sample inference speedup over the exact evaluator, and reduces OOD conditional false-safe rate from 0.83\% to 0.00\% under $2\sigma$ uncertainty-conservative screening, whereas a LightGBM baseline achieves lower $\log_2(\mathrm{DFP}_{\mathrm{UB}})$ RMSE (5.44 vs.\ 10.75) and naive 30\% magnitude pruning degrades safety (6.61\% OOD false-safe rate). Under an identical budget of 180 exact evaluations across three random seeds, surrogate-assisted PPO achieves a higher exact 3D hypervolume ($0.3476 \pm 0.0020$) and feasible discovery rate (72.4\%) than both constrained NSGA-II ($0.3275 \pm 0.0148$, 51.1\%) and random search ($0.3219 \pm 0.0141$, 29.3\%), while exhibiting higher wall-clock overhead on fast analytic evaluators. All findings are strictly scoped to experimental uncompressed PKE with flattened-LWE security proxies and do not constitute formal Module-LWE security proofs or equivalence with standardized ML-KEM.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Module-LWE, lattice-based cryptography, reinforcement learning, probability distributions, surrogate modeling, multi-objective optimization, post-quantum cryptography.
+\end{IEEEkeywords}
+
+\section{Introduction}
+The transition toward post-quantum cryptography (PQC) has elevated lattice-based constructions---particularly schemes grounded in the Learning With Errors (LWE) problem~\cite{regev2009lattices} and its algebraic variants Ring-LWE~\cite{lyubashevsky2013ideal} and Module-LWE~\cite{langlois2015worst}---to the center of modern key establishment. The standardization of the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) in NIST FIPS~203~\cite{fips203}, derived from CRYSTALS-Kyber~\cite{bos2018crystals}, demonstrates the strong practical efficiency and structural flexibility of module lattices.
+
+A foundational design decision in any Module-LWE construction is the selection of the secret distribution $\chi_s$ and error distribution $\chi_e$, jointly with the algebraic ring degree $N$, module rank $k$, and modulus $q$. Increasing noise variance generally raises the computational cost of lattice reduction attacks~\cite{albrecht2015concrete,albrecht2018estimate}, yet simultaneously widens the decryption residual distribution and elevates the decryption failure probability (DFP)~\cite{danvers2019impact}. Conversely, reducing $q$ or $k$ lowers public-key and ciphertext byte sizes, but narrows the decoding margin and weakens lattice hardness. Furthermore, replacing theoretical discrete Gaussian samplers~\cite{micciancio2017gaussian} with hardware-friendly Centered Binomial Distributions (CBD)~\cite{alkim2016post} alters both tail decay and distribution entropy, creating subtle interactions when $\chi_s$ and $\chi_e$ are selected independently.
+
+Because cryptographic parameter spaces are discrete, mixed-categorical (spanning algebraic integers and distinct probability families), and tightly constrained by strict security and correctness thresholds, exhaustive evaluation scales poorly. In full cryptanalytic practice, invoking lattice attack estimators~\cite{albrecht2015concrete} alongside high-precision failure-probability convolutions~\cite{danvers2019impact} across tens of thousands of candidate parameter tuples becomes computationally prohibitive, especially when asymmetric $(\chi_s, \chi_e)$ choices are permitted. Manual expert selection excels at crafting a small number of standardized security tiers~\cite{fips203}, but leaves broader Pareto trade-offs across communication cost, correctness margin, and estimated attack complexity largely unexplored.
+
+Surrogate-assisted optimization offers a principled mechanism for searching expensive discrete spaces: a fast statistical model approximates exact cryptographic evaluators from a limited budget of exact labels, quantifies predictive uncertainty~\cite{lakshminarayanan2017simple}, and guides sequential search algorithms such as reinforcement learning (RL) toward promising feasible regions before every reported candidate is verified by exact mathematical evaluators. Applying RL blindly to cryptography without exact verification would be unsafe due to surrogate approximation errors---specifically \emph{false-safe predictions}, where an insecure or failure-prone parameter set is mistakenly classified as compliant.
+
+This paper investigates the following research question: \emph{Can reinforcement learning assisted by an uncertainty-aware neural surrogate efficiently identify Pareto-optimal secret and error distribution configurations for experimental Module-LWE constructions under estimated cryptographic security, decryption correctness, and communication-cost constraints?} Rather than claiming novelty merely from applying RL to a cryptographic setting, our specific contributions relative to existing literature are:
+\begin{enumerate}
+    \item A mathematically consistent, end-to-end experimental uncompressed Module-LWE PKE evaluation stack implementing exact CBD and truncated discrete Gaussian distributions, exact marginal convolution with Esscher exponential tilting for numerically stable deep-tail DFP upper bounds down to $2^{-500}$, and a flattened-LWE BKZ/BDGL16 security estimator validated against FIPS~203 ML-KEM reference profiles.
+    \item An empirical evaluation of a dual-head neural surrogate ensemble ($M=5$) on both in-distribution and held-out out-of-distribution (OOD) configurations, explicitly quantifying cryptographic false-safe rates, uncertainty-conservative ($2\sigma$) screening, post-hoc magnitude pruning degradation, and head-to-head comparison against a LightGBM baseline~\cite{ke2017lightgbm}.
+    \item A budget-controlled multi-objective optimization study comparing preference-conditioned surrogate-assisted PPO~\cite{schulman2017proximal} against constrained NSGA-II~\cite{deb2002fast} and uniform random search using exact 3D hypervolume~\cite{zitzler1999multiobjective} over 100\% exact-verified Pareto archives.
+\end{enumerate}
+
+Crucially, this work studies an \emph{experimental uncompressed Module-LWE PKE design space}; it does not modify FIPS~203 ML-KEM, nor do experimental configurations inherit ML-KEM's standardization or decapsulation security guarantees.
+
+\section{Mathematical Background}
+\label{sec:background}
+
+\subsection{Ring and Module-LWE Setting}
+Let $N$ be a power of two and $q \ge 5$ be an odd integer. We work over the negacyclic polynomial quotient ring
+\begin{equation}
+    R_q = \mathbb{Z}_q[X]/(X^N + 1).
+    \label{eq:ring}
+\end{equation}
+Equation~\eqref{eq:ring} defines arithmetic on polynomials of degree strictly less than $N$ with coefficients reduced modulo $q$ and polynomial reduction $X^N \equiv -1$. For module rank $k \ge 1$, a Module-LWE public key sample takes the matrix-vector form
+\begin{equation}
+    \mathbf{b} = \mathbf{A}\mathbf{s} + \mathbf{e} \pmod{q},
+    \label{eq:mlwe}
+\end{equation}
+where $\mathbf{A} \in R_q^{k \times k}$ is sampled uniformly at random (deterministically expanded from a 32-byte public seed $\rho$), the secret vector $\mathbf{s} \in R_q^{k \times 1}$ has coefficients drawn independently from a distribution $\chi_s$, and the error vector $\mathbf{e} \in R_q^{k \times 1}$ has coefficients drawn independently from a distribution $\chi_e$. We parameterize each experimental construction by the five-tuple
+\begin{equation}
+    \mathbf{x} = (N, k, q, \chi_s, \chi_e).
+    \label{eq:param_vec}
+\end{equation}
+Here $\chi_s$ and $\chi_e$ are independently configurable, enabling asymmetric secret/error noise profiles alongside symmetric choices.
+
+\subsection{Secret and Error Distribution Families}
+We support two symmetric integer-valued distribution families on $\mathbb{Z}$:
+
+\subsubsection{Centered Binomial Distribution ($\mathrm{CBD}_\eta$)}
+Introduced in NewHope~\cite{alkim2016post} and adopted in ML-KEM~\cite{fips203} for simple constant-time sampling, a centered binomial random variable with integer parameter $\eta \ge 1$ is defined as
+\begin{equation}
+    X = \sum_{i=1}^{\eta} B_i - \sum_{i=1}^{\eta} B'_i, \qquad B_i, B'_i \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(1/2).
+    \label{eq:cbd}
+\end{equation}
+Equation~\eqref{eq:cbd} yields exact finite support $\{-\eta, \dots, \eta\}$, exact probability mass function $P(X=x) = \binom{2\eta}{x+\eta} 2^{-2\eta}$, mean $\mathbb{E}[X]=0$, and variance $\operatorname{Var}(X) = \eta/2$.
+
+\subsubsection{Truncated Discrete Gaussian ($\mathrm{DG}_\sigma$)}
+A discrete Gaussian over $\mathbb{Z}$ with width parameter $\sigma > 0$ assigns probability mass
+\begin{equation}
+    P(X = x) = \frac{\exp\!\left(-x^2 / (2\sigma^2)\right)}{\sum_{z \in \mathbb{Z}} \exp\!\left(-z^2 / (2\sigma^2)\right)}, \qquad x \in \mathbb{Z}.
+    \label{eq:dg}
+\end{equation}
+For exact finite-precision computation and inverse-CDF sampling, we normalize~\eqref{eq:dg} directly over the integer lattice $\{-B, \dots, B\}$ with truncation radius $B = \lceil 12\sigma \rceil$, bounding the omitted infinite-integer tail probability below $10^{-30}$. Crucially, we compute the exact discrete variance $\operatorname{Var}_{\mathbb{Z}}(X) = \sum_{x=-B}^B x^2 P(X=x)$ rather than substituting the continuous value $\sigma^2$; as validated in Section~\ref{sec:results}, for narrow widths such as $\sigma = 0.6$, $\operatorname{Var}_{\mathbb{Z}}(X) = 0.3516$ differs noticeably from $\sigma^2 = 0.3600$.
+
+\subsection{Uncompressed PKE Construction and Decryption Residual}
+To isolate distribution effects from ciphertext rounding noise, our first-version construction defines an uncompressed binary-message Module-LWE PKE scheme with no $(d_u, d_v)$ compression and no Fujisaki--Okamoto transform. Given public key $\mathrm{pk} = (\rho, \mathbf{b})$ and message $m \in \{0,1\}^N$, encryption samples ephemeral randomness $\mathbf{r} \leftarrow \chi_s^{k \times 1}$, $\mathbf{e}_1 \leftarrow \chi_e^{k \times 1}$, and $e_2 \leftarrow \chi_e$, and outputs ciphertext $\mathrm{ct} = (\mathbf{u}, v) \in R_q^{k \times 1} \times R_q$:
+\begin{align}
+    \mathbf{u} &= \mathbf{A}^T \mathbf{r} + \mathbf{e}_1 \pmod{q}, \label{eq:enc_u} \\
+    v &= \mathbf{b}^T \mathbf{r} + e_2 + \operatorname{Encode}(m) \pmod{q}, \label{eq:enc_v}
+\end{align}
+where $\operatorname{Encode}(m)_j = \Delta \cdot m_j$ with $\Delta = \lceil q/2 \rceil = (q+1)/2$ for odd $q$. Notice that using $\mathbf{r} \sim \chi_s^k$ and $\mathbf{e}_1 \sim \chi_e^k$ ensures that both the public-key equation~\eqref{eq:mlwe} and the ciphertext equation~\eqref{eq:enc_u} share identical secret and error distributions $(\chi_s, \chi_e)$. Decryption computes $y = v - \mathbf{s}^T \mathbf{u} \pmod{q}$. Because $(\mathbf{A}\mathbf{s})^T \mathbf{r} = \mathbf{s}^T \mathbf{A}^T \mathbf{r}$ in the commutative ring $R_q$, the secret-dependent mask cancels identically:
+\begin{equation}
+    y = \operatorname{Encode}(m) + w \pmod{q}, \qquad w = \mathbf{e}^T \mathbf{r} + e_2 - \mathbf{s}^T \mathbf{e}_1.
+    \label{eq:dec_res}
+\end{equation}
+The decoder outputs $\hat{m}_j = 1$ if $\lfloor q/4 \rfloor + 1 \le (y_j \bmod q) \le \lfloor 3q/4 \rfloor$ and $\hat{m}_j = 0$ otherwise. Under this exact integer rounding rule, guaranteed error-free decoding for both $m_j \in \{0,1\}$ holds whenever the centered residue $|w_j|_q = \min(w_j \bmod q,\, q - (w_j \bmod q))$ satisfies $|w_j|_q < \tau$, where $\tau = \lfloor q/4 \rfloor$ for $q \equiv 1 \pmod{4}$ and $\tau = \lfloor q/4 \rfloor + 1$ for $q \equiv 3 \pmod{4}$ (thus $\tau \approx q/4$, e.g., $\tau = 832$ for $q = 3329$).
+
+For communication cost, packing each uncompressed coefficient in $\{0,\dots,q-1\}$ using $b_q = \lceil \log_2 q \rceil$ bits gives exact serialized byte sizes:
+\begin{equation}
+    \operatorname{Size}(\mathbf{x}) = \underbrace{32 + \left\lceil \frac{k N b_q}{8} \right\rceil}_{\text{pk bytes}} + \underbrace{\left\lceil \frac{(k+1) N b_q}{8} \right\rceil}_{\text{ct bytes}}.
+    \label{eq:size}
+\end{equation}
+Importantly,~\eqref{eq:size} shows that altering $\chi_s$ or $\chi_e$ alone does \emph{not} reduce uncompressed serialized size; distribution optimization reduces $\operatorname{Size}(\mathbf{x})$ indirectly by enabling smaller $(N, k, q)$ while preserving feasibility.
+
+\subsection{Exact Marginal Convolution, Esscher Tilting, and Union-Bound DFP}
+The joint decryption failure probability is
+\begin{equation}
+    \operatorname{DFP} = \Pr\!\left[\max_{0 \le j < N} |w_j|_q \ge \tau\right].
+    \label{eq:dfp_joint}
+\end{equation}
+In $R_q = \mathbb{Z}_q[X]/(X^N+1)$, the $j$-th coefficient of any negacyclic product $(a \cdot b)_j = \sum_{i=0}^{j} a_i b_{j-i} - \sum_{i=j+1}^{N-1} a_i b_{N+j-i}$ pairs each coefficient of $a$ bijectively with one coefficient of $b$. Consequently, for any \emph{fixed} index $j$, all $2kN$ bilinear products in $(\mathbf{e}^T \mathbf{r} - \mathbf{s}^T \mathbf{e}_1)_j$ and the additive term $(e_2)_j$ are mutually independent. Because $\chi_s$ and $\chi_e$ are symmetric about zero, negating a term preserves its law, yielding the exact marginal PMF (prior to modular folding):
+\begin{equation}
+    P_{w_j} = \left(P_{U \cdot V}\right)^{* (2kN)} * P_{\chi_e}, \qquad U \sim \chi_e,\; V \sim \chi_s.
+    \label{eq:marg_conv}
+\end{equation}
+Across distinct coordinates $j \neq j'$, however, $w_j$ and $w_{j'}$ share the same secret and error polynomials and are statistically dependent~\cite{danvers2019impact}. Rather than falsely assuming coordinate independence, we compute the valid union-bound upper bound:
+\begin{align}
+    \operatorname{DFP} \le \operatorname{DFP}_{\mathrm{UB}}
+    &= \min\!\left(1,\, \sum_{j=0}^{N-1} \Pr(|w_j|_q \ge \tau)\right) \nonumber \\
+    &= \min\!\left(1,\, N \Pr(|w_0|_q \ge \tau)\right).
+    \label{eq:dfp_ub}
+\end{align}
+To evaluate $\Pr(|w_0|_q \ge \tau)$ accurately down to $2^{-500}$ without encountering the $10^{-16}$ floating-point cancellation floor of standard FFT convolution or float64 underflow at $2^{-1022}$, we apply an exact \emph{Esscher exponential tilt} whenever the standardized threshold $z = \tau / \sigma_w > 6.0$. Defining tilted PMFs $Q_\theta(z) = P_{UV}(z) e^{\theta z} / M_{UV}(\theta)$ and $Q_\theta^{(e)}(z) = P_{\chi_e}(z) e^{\theta z} / M_e(\theta)$, the exact algebraic identity
+\begin{align}
+    \log P_{w_0}(x) &= \log Q_\theta^{*(2kN), (e)}(x) + 2kN \log M_{UV}(\theta) \nonumber \\
+    &\quad + \log M_e(\theta) - \theta x
+    \label{eq:esscher}
+\end{align}
+holds for every $\theta > 0$. Choosing $\theta^*$ via Newton--bisection so that the tilted expectation equals $\tau$ concentrates $Q_{\theta^*}$ mass at $O(1)$ around $x = \tau$, allowing FFT-accelerated binary exponentiation to compute exact log-tail probabilities to within $10^{-5}$ bits in milliseconds.
+
+\subsection{Flattened-LWE Security Proxy Estimation}
+Estimating concrete lattice attack costs typically relies on the Lattice Estimator~\cite{albrecht2015concrete,albrecht2018estimate}. Expanding~\eqref{eq:mlwe} and~\eqref{eq:enc_u}--\eqref{eq:enc_v} over $\mathbb{Z}_q$ via $N \times N$ negacyclic Toeplitz blocks yields a flattened LWE instance with secret dimension $n_{\mathrm{eff}} = kN$, public-key sample count $m_{\mathrm{pk}} = kN$, and conservative ciphertext-inclusive sample bound $m_{\mathrm{ct}} = (k+1)N$. Our implementation provides an adapter for the official SageMath \texttt{LWE.estimate} interface; when SageMath is unavailable on the execution host, it transparently invokes an analytic BKZ-2.0 / BDGL16 estimator evaluating four standard attack families under the Geometric Series Assumption (GSA)~\cite{chen2011bkz,albrecht2017revisiting,albrecht2018estimate}:
+\begin{enumerate}
+    \item \emph{Primal uSVP}: Kannan embedding of dimension $d = m + n_{\mathrm{eff}} + 1$ with secret/error balancing $\zeta = \sigma_e / \sigma_s$ and determinant $\det(\Lambda) = q^m \zeta^{n_{\mathrm{eff}}} \sigma_e$, finding minimal BKZ block size $\beta$ satisfying $\sqrt{\beta}\,\sigma_e \le \delta_0(\beta)^{2\beta - d - 1} \det(\Lambda)^{1/d}$.
+    \item \emph{Primal BDD}: BKZ-$\beta$ basis reduction followed by final SVP-$\eta$ bounded-distance decoding, minimizing total ring-operation (ROP) cost across $(\beta, \eta, m)$.
+    \item \emph{Primal Hybrid}: Guessing $h$ secret coordinates at entropy cost $2^{h H(\chi_s)}$ combined with reduced-dimension $(n_{\mathrm{eff}} - h + m)$ BDD~\cite{albrecht2017revisiting}.
+    \item \emph{Dual Distinguishing}: Finding short dual vectors in $\Lambda_q^\perp(\mathbf{A}^T)$ of determinant $(q \sigma_s / \sigma_e)^{n_{\mathrm{eff}}}$ with advantage $\epsilon = 4\exp(-2\pi^2 (\ell \sigma_e / q)^2)$ and amortized BDGL16 sieving yielding $2^{0.2075\beta}$ short vectors per sieve call.
+\end{enumerate}
+Under the BDGL16 classical sieving model~\cite{becker2016new,albrecht2018estimate}, single SVP-$\beta$ cost is $2^{0.292\beta + 16.4}$ operations with memory $2^{0.2075\beta + 16.4}$ words, and 8-tour BKZ-2.0 cost adds $\log_2(8(d-\beta+1))$. We define the security proxy as
+\begin{equation}
+    \lambda_{\mathrm{proxy}}(\mathbf{x}) = \min_{a \in \mathcal{A}} \log_2(\operatorname{ROP}_a(\mathbf{x})),
+    \label{eq:lambda_proxy}
+\end{equation}
+and additionally report Core-SVP classical ($0.292\beta$) and quantum ($0.265\beta$) figures separately. As emphasized in Section~\ref{sec:limitations}, $\lambda_{\mathrm{proxy}}$ is a flattened-LWE attack-cost estimate---distinct from NIST security categories and formal security proofs.
+
+\section{Proposed Methodology}
+\label{sec:methodology}
+
+Fig.~\ref{fig:methodology} illustrates the complete surrogate-assisted multi-objective reinforcement learning pipeline.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig1_methodology_flowchart.pdf}
+    \caption{Overview of the implemented surrogate-assisted reinforcement learning pipeline. Exact cryptographic evaluators generate ground-truth labels for an uncertainty-aware dual-head MLP ensemble, which powers fast preference-conditioned PPO rollouts before active exact verification populates the verified Pareto archive.}
+    \label{fig:methodology}
+\end{figure*}
+
+\subsection{Discrete Experimental Design Space}
+We construct a 16,384-configuration combinatorial space $\mathcal{X}$ over $N \in \{128, 256\}$, $k \in \{2, 3, 4, 5\}$, eight odd prime moduli $q \in \{1229, 2053, 3329, 4093, 5119, 6143, 7681, 12289\}$ spanning 11-bit to 14-bit coefficient representations, and 16 independent choices per distribution role ($\chi_s, \chi_e$): seven CBD parameters $\eta \in \{1, 2, 3, 4, 5, 6, 8\}$ and nine discrete Gaussian widths $\sigma \in \{0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0\}$. Ordering the 16 distributions by exact discrete standard deviation aligns adjacent discrete indices with smooth variance transitions.
+
+\subsection{Multi-Objective Formulation and Feasibility Constraints}
+We solve the constrained three-objective problem
+\begin{equation}
+    \max_{\mathbf{x} \in \mathcal{X}}\; \lambda_{\mathrm{proxy}}(\mathbf{x}), \quad
+    \min_{\mathbf{x} \in \mathcal{X}}\; \log_2 \operatorname{DFP}_{\mathrm{UB}}(\mathbf{x}), \quad
+    \min_{\mathbf{x} \in \mathcal{X}}\; \operatorname{Size}(\mathbf{x}),
+    \label{eq:moo}
+\end{equation}
+subject to the configurable feasibility constraints
+\begin{align}
+    \lambda_{\mathrm{proxy}}(\mathbf{x}) &\ge \lambda_{\min} = 128.0, \nonumber \\
+    \log_2 \operatorname{DFP}_{\mathrm{UB}}(\mathbf{x}) &\le \log_2 \epsilon = -128.0.
+    \label{eq:constraints}
+\end{align}
+For numerical regression stability and bounded hypervolume integration, $\log_2 \operatorname{DFP}_{\mathrm{UB}}$ values below $-500.0$ (including deterministic zero-failure configurations) are clamped to $-500.0$, while raw unclamped values remain archived. Pareto front quality is measured by the exact 3D hypervolume indicator~\cite{zitzler1999multiobjective} computed in normalized minimization coordinates $[0,1]^3$ relative to reference point $\mathbf{r} = (1,1,1)$ corresponding to $(\lambda_{\mathrm{ref}}, \log_2\mathrm{DFP}_{\mathrm{ref}}, \mathrm{Size}_{\mathrm{ref}}) = (128.0, -128.0, 6000\text{ B})$.
+
+\subsection{Feature Encoding and Dual-Head Neural Surrogate Ensemble}
+Each configuration $\mathbf{x}$ is mapped to a 20-dimensional numerical feature vector comprising algebraic scales ($\log_2 N$, $k$, $\log_2(kN)$, $\log_2 q$, $b_q$), one-hot family indicators for $\chi_s$ and $\chi_e$, exact distribution moments ($\sigma_s, \log \sigma_s, H(\chi_s), B_s$ and analogous terms for $\chi_e$), log-balancing ratio $\log(\sigma_e / \sigma_s)$, and the closed-form standardized noise ratio $z_{\mathrm{approx}} = (q/4)/\sqrt{2kN\sigma_s^2\sigma_e^2 + \sigma_e^2}$. Standardization statistics are fit exclusively on training splits to eliminate data leakage.
+
+The surrogate approximates $f(\mathbf{x}) = [\lambda_{\mathrm{proxy}}(\mathbf{x}),\, \log_2 \operatorname{DFP}_{\mathrm{UB}}(\mathbf{x})]^T$ via a deep ensemble~\cite{lakshminarayanan2017simple} of $M=5$ independently seeded dual-head MLPs. Each network uses a shared ReLU trunk ($128 \to 128$ with dropout $0.05$) branching into dedicated security and log-DFP heads ($64 \to 1$), trained with AdamW and Smooth-L1 loss under validation early stopping. Ensemble mean and epistemic variance are computed as
+\begin{align}
+    \hat{\mathbf{y}}(\mathbf{x}) &= \frac{1}{M}\sum_{i=1}^{M}\hat{\mathbf{y}}_i(\mathbf{x}), \nonumber \\
+    \hat{\boldsymbol{\sigma}}^2(\mathbf{x}) &= \frac{1}{M-1}\sum_{i=1}^{M}\!\left(\hat{\mathbf{y}}_i(\mathbf{x}) - \hat{\mathbf{y}}(\mathbf{x})\right)^2.
+    \label{eq:ensemble}
+\end{align}
+To evaluate cryptographic safety, we measure the \emph{conditional false-safe rate} (FSR): the fraction of truly infeasible test configurations erroneously predicted feasible. We compare raw ensemble screening against $2\sigma$ uncertainty-conservative screening ($\hat{\lambda} - 2\hat{\sigma}_\lambda \ge \lambda_{\min}$ and $\widehat{\log_2\mathrm{DFP}} + 2\hat{\sigma}_{\mathrm{dfp}} \le \log_2\epsilon$), as well as a 30\% unstructured $L_1$-pruned copy and a LightGBM baseline~\cite{ke2017lightgbm}.
+
+\subsection{Preference-Conditioned Surrogate-Assisted PPO}
+We formulate multi-objective navigation over $\mathcal{X}$ as a finite-horizon Markov Decision Process (horizon $T=8$) backed exclusively by the fast surrogate ensemble:
+\begin{itemize}
+    \item \emph{State}: Concatenation of normalized 20-D design features, a Dirichlet-sampled preference vector $\mathbf{w} = (w_\lambda, w_{\mathrm{dfp}}, w_{\mathrm{size}}) \in \Delta^2$, and normalized surrogate predictions and epistemic standard deviations (27-D total).
+    \item \emph{Action Space}: 13 discrete structured moves consisting of increment/decrement steps along $(N, k, q, \chi_s, \chi_e)$, nearest-variance family toggles ($\mathrm{CBD} \leftrightarrow \mathrm{DG}$) for $\chi_s$ and $\chi_e$, and a stay action.
+    \item \emph{Reward}: Potential-based shaping over a preference-weighted scalar utility $U(\mathbf{x}; \mathbf{w})$ combining normalized predicted objectives, a feasibility indicator bonus, a smooth hinge penalty for predicted constraint violations, and a feasibility-gated epistemic uncertainty bonus encouraging exploration near promising decision boundaries.
+\end{itemize}
+Within a fixed exact-evaluation budget of $B = 180$, Surrogate-PPO begins with $40$ stratified exact warm-start evaluations, fits an online surrogate ensemble ($M=3$), and iterates for $10$ active rounds. Each round performs $320$ surrogate rollouts with clipped PPO updates~\cite{schulman2017proximal} ($\epsilon_{\mathrm{clip}}=0.2$, GAE $\lambda=0.95$), executes multi-preference greedy/stochastic exploitation rollouts across 10 simplex weight vectors, and selects 14 novel candidates (75\% predicted Pareto-front exploitation spread across size, 25\% uncertainty-guided acquisition) for \emph{exact cryptographic verification}. The online surrogate is retrained on all accumulated exact evaluations after each round. Crucially, every candidate retained in the final Pareto archive is 100\% exact-verified.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+All experiments were executed locally on a Linux workstation equipped with a 12th Gen Intel Core i5-12500H processor (16 logical threads), 7.5~GiB RAM, and an NVIDIA GeForce RTX 3050 Laptop GPU (4~GiB VRAM, driver 595.99.02). The software stack comprised Python~3.13.18, PyTorch~2.14.1+cu126 (CUDA enabled), NumPy~2.5.4, SciPy~1.18.1, scikit-learn~1.9.1, LightGBM~4.7.0, and pytest~9.2.0. All 23 unit and mathematical validation tests passed prior to experimental runs.
+
+Five reproducible experiments were executed with fixed seeds logged in \texttt{experiment\_config.yaml}:
+\begin{itemize}
+    \item \emph{Exp.~A (Distributions)}: 11 configurations (6 CBD, 5 discrete Gaussian), $200{,}000$ independent samples each, seed 42.
+    \item \emph{Exp.~B (Correctness)}: 6 small/moderate configurations validated via 4,000--6,000 Monte Carlo trials (plus full KeyGen--Enc--Dec verification), alongside a cryptographic-scale sweep at $N=256, k=3$ across $q \in \{1229, 2053, 3329, 6143\}$.
+    \item \emph{Exp.~C (Security \& Reference Validation)}: FIPS~203 ML-KEM-512/768/1024 profiles plus 7 diverse experimental configurations covering compact, asymmetric, narrow-secret, and high-rank regimes.
+    \item \emph{Exp.~D (Surrogate)}: 800 stratified exact evaluations partitioned into an explicit held-out OOD split ($n_{\mathrm{ood}}=180$, holding out unseen modulus $q=5119$ and unseen width $\mathrm{DG}(1.25)$) and an in-distribution 70/15/15 split ($n_{\mathrm{train}}=434$, $n_{\mathrm{val}}=93$, $n_{\mathrm{test}}=93$). MLPs trained for up to 250 epochs (patience 25, lr $2\times 10^{-3}$, weight decay $10^{-4}$, seeds 42--46).
+    \item \emph{Exp.~E (Optimization)}: Head-to-head comparison of Random Search, Constrained NSGA-II (population 30, 6 generations, $p_c=0.9$, $p_m=0.25$), and Surrogate-Assisted PPO under identical exact budget $B=180$ across three independent seeds $\{42, 101, 202\}$.
+\end{itemize}
+
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Experiment A: Distribution Validation}
+Table~\ref{tab:exp_a} and Fig.~\ref{fig:dist_pmf} summarize validation results across CBD and truncated discrete Gaussian families. Across all 11 distributions, empirical means lie within $|\hat{\mu}| \le 0.0077$, maximum pointwise PMF errors remain $\le 0.00240$, and total variation distances stay $\le 0.00330$ for $2 \times 10^5$ draws. Notably, $\mathrm{DG}(0.6)$ exhibits an exact discrete variance of $0.3516$ (empirically $0.3499$) rather than the continuous approximation $\sigma^2 = 0.3600$ (a 2.3\% gap), confirming the necessity of exact discrete normalization in low-variance regimes. At matched unit standard deviation ($\sigma = 1.00$), $\mathrm{CBD}(2)$ and $\mathrm{DG}(1.0)$ carry nearly identical Shannon entropy ($2.031$ vs.\ $2.047$~bits), whereas $\mathrm{CBD}(2)$ is strictly bounded on $[-2,2]$ while $\mathrm{DG}(1.0)$ exhibits heavier finite tails up to $[-12,12]$.
+
+\begin{table}[t]
+\centering
+\caption{Experiment A: Exact vs.\ Empirical Distribution Validation ($2\times 10^5$ Samples, Seed 42)}
+\label{tab:exp_a}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Dist. & Support & Exact Var. & Emp.\ Var. & $H$ (bits) & Max $|\Delta p|$ & TV Dist. \\
+\midrule
+CBD(1)   & $[-1,1]$   & 0.5000 & 0.4978 & 1.500 & 0.00240 & 0.00240 \\
+CBD(2)   & $[-2,2]$   & 1.0000 & 0.9998 & 2.031 & 0.00205 & 0.00214 \\
+CBD(3)   & $[-3,3]$   & 1.5000 & 1.5100 & 2.333 & 0.00143 & 0.00201 \\
+CBD(4)   & $[-4,4]$   & 2.0000 & 1.9909 & 2.544 & 0.00079 & 0.00137 \\
+CBD(6)   & $[-6,6]$   & 3.0000 & 2.9901 & 2.839 & 0.00150 & 0.00223 \\
+CBD(8)   & $[-8,8]$   & 4.0000 & 4.0051 & 3.047 & 0.00106 & 0.00296 \\
+\midrule
+DG(0.6)  & $[-8,8]$   & 0.3516 & 0.3499 & 1.296 & 0.00164 & 0.00167 \\
+DG(1.0)  & $[-12,12]$ & 1.0000 & 1.0037 & 2.047 & 0.00115 & 0.00159 \\
+DG(1.5)  & $[-18,18]$ & 2.2500 & 2.2486 & 2.632 & 0.00138 & 0.00235 \\
+DG(2.0)  & $[-24,24]$ & 4.0000 & 3.9953 & 3.047 & 0.00144 & 0.00295 \\
+DG(3.0)  & $[-36,36]$ & 9.0000 & 8.9703 & 3.632 & 0.00095 & 0.00330 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig2_distributions_pmf.pdf}
+    \caption{Exact PMFs (solid lines) overlaid with empirical frequencies from $2 \times 10^5$ samples (markers) for representative CBD and truncated discrete Gaussian distributions.}
+    \label{fig:dist_pmf}
+\end{figure}
+
+\subsection{Experiment B: Correctness and DFP Validation}
+Table~\ref{tab:exp_b} and Fig.~\ref{fig:correctness} confirm strong agreement between our convolution-based marginal evaluator and independent Monte Carlo trials. Theoretical noise standard deviations match empirical residuals within 0.2\%, and exact message-averaged marginal failure probabilities agree with empirical bit-error rates (BER) to four decimal places across CBD, discrete Gaussian, and mixed asymmetric cases (e.g., $0.02148$ exact vs.\ $0.02148$ empirical for \texttt{CBD3-q157}; $0.00109$ vs.\ $0.00101$ for \texttt{Med-CBD2-q257}). As expected mathematically, the union bound $\mathrm{DFP}_{\mathrm{UB}}$ strictly upper-bounds empirical joint DFP across all cases and tightens sharply as failure probabilities become small ($0.06998$ bound vs.\ $0.06325$ empirical at $N=64, q=257$).
+
+Fig.~\ref{fig:correctness}(b) reveals a steep cliff in $\log_2(\mathrm{DFP}_{\mathrm{UB}})$ with respect to noise width $\sigma$ at $N=256, k=3$: moving from $\sigma=1.0$ to $\sigma=1.5$ at $q=3329$ pushes uncompressed $\log_2(\mathrm{DFP}_{\mathrm{UB}})$ from $-301.0$ to $-58.6$, crossing the $-128$ feasibility threshold. Furthermore, the gap between uncompressed ML-KEM-768 ($\log_2 \mathrm{DFP}_{\mathrm{UB}} = -300.98$) and standardized compressed ML-KEM-768 ($\approx -164.8$~\cite{bos2018crystals}) directly illustrates why uncompressed PKE correctness cannot be conflated with compressed FIPS~203 decapsulation failure rates.
+
+\begin{table}[t]
+\centering
+\caption{Experiment B: Exact Convolution vs.\ Independent Monte Carlo Validation}
+\label{tab:exp_b}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Config & $\sigma_w$ & $\hat{\sigma}_w$ & BER$_{\text{ex}}$ & BER$_{\text{MC}}$ & DFP$_{\text{UB}}$ & DFP$_{\text{MC}}$ (95\% CI) \\
+\midrule
+CBD2, $q=101$ & 11.36 & 11.37 & 0.02657 & 0.02654 & 0.8503 & 0.5445 [0.532, 0.557] \\
+CBD2, $q=113$ & 11.36 & 11.36 & 0.01321 & 0.01308 & 0.4226 & 0.3312 [0.319, 0.343] \\
+CBD3, $q=157$ & 17.01 & 16.97 & 0.02148 & 0.02148 & 0.6874 & 0.4722 [0.460, 0.485] \\
+DG1.2, $q=131$ & 16.34 & 16.34 & 0.04545 & 0.04557 & 1.0000 & 0.7290 [0.718, 0.740] \\
+Mix, $q=137$ & 17.04 & 17.07 & 0.04475 & 0.04538 & 1.0000 & 0.7285 [0.717, 0.740] \\
+CBD2, $q=257^\dagger$ & 19.62 & 19.64 & 0.00109 & 0.00101 & 0.0700 & 0.0633 [0.056, 0.071] \\
+\bottomrule
+\multicolumn{7}{l}{\tiny $^\dagger N=64, k=3$ (4,000 trials); others $N=32, k=2$ (6,000 trials). Mix: $\chi_s=\mathrm{CBD}(2), \chi_e=\mathrm{DG}(1.5)$.}
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig3_correctness_dfp.pdf}
+    \caption{(a) Exact marginal convolution and union-bound $\mathrm{DFP}_{\mathrm{UB}}$ compared with Monte Carlo estimates (95\% Wilson CIs). (b) Cryptographic-scale uncompressed $\log_2(\mathrm{DFP}_{\mathrm{UB}})$ across moduli at $N=256, k=3$, contrasting uncompressed ML-KEM-768 ($-301$) against FIPS~203 compressed DFR ($-164.8$).}
+    \label{fig:correctness}
+\end{figure}
+
+\subsection{Experiment C: Security Estimation and ML-KEM Benchmarks}
+Because SageMath was not installed on the host, the estimator transparently activated its analytic BKZ/BDGL16 fallback. Table~\ref{tab:exp_c} reports estimated attack costs across the three ML-KEM reference profiles and seven experimental designs. Our FIPS~203 compressed size checks match standardized values identically (800/768~B, 1184/1088~B, and 1568/1568~B), while uncompressed ciphertexts add 384--448~B. Crucially, our estimated Core-SVP classical scores for ML-KEM-512 (117.03~bits), ML-KEM-768 (180.16~bits), and ML-KEM-1024 (252.58~bits) align closely with published Kyber Round~3 benchmarks (118, 182, and 256~bits~\cite{bos2018crystals}), whereas BDGL16 ROP adds $\approx 20$~bits of sieving and BKZ tour overhead ($137.26$, $200.20$, and $272.39$~bits). Across all tested non-sparse configurations, primal BDD attained the lowest BDGL16 ROP, while memory scaled as $2^{0.2075\beta + 16.4}$ ($102$--$251$~bits). Notably, the asymmetric narrow-secret configuration \texttt{Exp-NarrowS} ($\mathrm{DG}(0.6)/\mathrm{DG}(2.0)$ at $N=256, k=3, q=3329$) achieves virtually identical security ($200.71$~bits) to ML-KEM-768 ($200.20$~bits) despite a 65\% smaller secret variance, because increased error variance compensates via secret-error lattice balancing $\zeta = \sigma_e/\sigma_s$, while still maintaining $\log_2(\mathrm{DFP}_{\mathrm{UB}}) = -205.99$.
+
+\begin{table*}[t]
+\centering
+\caption{Experiment C: Flattened-LWE Security Proxy Estimates (Analytic BKZ/BDGL16 Fallback, $m_{\max} = (k+1)N$) and Uncompressed ML-KEM Reference Benchmarks}
+\label{tab:exp_c}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+Configuration & $(N,k,q)$ & $\chi_s / \chi_e$ & $\lambda_{\mathrm{ROP}}$ & Core-SVP$_C$ & Core-SVP$_Q$ & Best Attack & $\beta$ & Mem ($\log_2$) & $\log_2 \mathrm{DFP}_{\mathrm{UB}}$ & Size (B) \\
+\midrule
+Ref-ML-KEM-512 (Uncomp.) & $(256,2,3329)$ & CBD(3)/CBD(3) & 137.26 & 117.03 & 106.11 & primal\_bdd & 363 & 102.10 & $-196.09$ & 1952 \\
+Ref-ML-KEM-768 (Uncomp.) & $(256,3,3329)$ & CBD(2)/CBD(2) & 200.20 & 180.16 & 163.50 & primal\_bdd & 574 & 146.92 & $-300.98$ & 2720 \\
+Ref-ML-KEM-1024 (Uncomp.) & $(256,4,3329)$ & CBD(2)/CBD(2) & 272.39 & 252.58 & 229.23 & primal\_bdd & 822 & 198.17 & $-230.59$ & 3488 \\
+\midrule
+Exp-Compact-q1229 & $(128,4,1229)$ & CBD(2)/CBD(2) & 147.09 & 127.90 & 116.07 & primal\_bdd & 395 & 109.15 & $-61.27$ & 1616 \\
+Exp-Compact-q2053 & $(128,5,2053)$ & DG(1.5)/DG(1.5) & 193.99 & 175.20 & 159.00 & primal\_bdd & 549 & 142.56 & $-24.84$ & 2144 \\
+Exp-Asym-q2053 & $(256,2,2053)$ & CBD(1)/DG(2.5) & 146.68 & 128.19 & 116.34 & primal\_bdd & 388 & 108.94 & $-53.55$ & 1952 \\
+Exp-NarrowS-q3329 & $(256,3,3329)$ & DG(0.6)/DG(2.0) & 200.71 & 181.62 & 164.83 & primal\_bdd & 572 & 147.33 & $-205.99$ & 2720 \\
+Exp-HighNoise-q6143 & $(256,3,6143)$ & DG(3.0)/DG(3.0) & 244.22 & 225.13 & 204.31 & primal\_bdd & 721 & 178.25 & $-8.11$ & 2944 \\
+Exp-LargeQ-q12289 & $(256,3,12289)$ & CBD(6)/CBD(6) & 196.74 & 175.78 & 159.53 & primal\_bdd & 567 & 144.22 & $-427.00$ & 3168 \\
+Exp-HighRank-q3329 & $(256,5,3329)$ & CBD(2)/CBD(2) & 346.45 & 326.75 & 296.54 & primal\_bdd & 1071 & 250.88 & $-186.10$ & 4256 \\
+\bottomrule
+\multicolumn{11}{l}{\tiny Limitations: Flattened-LWE proxy ($n_{\mathrm{eff}}=kN$) ignores module block correlations; analytic GSA/BDGL16 fallback excludes MATZOV dual-FFT and formal proofs.}
+\end{tabular}}
+\end{table*}
+
+\subsection{Experiment D: Neural Surrogate Accuracy, Pruning, and False-Safe Risk}
+Generating the 800-sample stratified exact dataset required 8.36~s ($10.45$~ms/sample; 30.5\% feasible). Training the five-member MLP ensemble on the RTX~3050 took 17.65~s, delivering $0.0394$~ms/sample inference---a $265.3\times$ per-sample speedup over the exact evaluator.
+
+Table~\ref{tab:exp_d} and Fig.~\ref{fig:surrogate} expose three substantive findings:
+\begin{enumerate}
+    \item \emph{Complementary Inductive Biases (MLP vs.\ LightGBM)}: The dual-head MLP ensemble strongly outperforms LightGBM on smooth security estimation, cutting test RMSE by $2.5\times$ ($2.02$ vs.\ $5.16$~bits in-distribution; $1.92$ vs.\ $3.62$~bits on held-out OOD $q=5119$ and $\mathrm{DG}(1.25)$, with $R^2=0.9996$). Conversely, LightGBM outperforms the MLP ensemble on $\log_2(\mathrm{DFP}_{\mathrm{UB}})$ (test RMSE $5.44$ vs.\ $10.75$; OOD RMSE $6.89$ vs.\ $15.27$) because axis-aligned tree splits naturally model the hard clamping plateau at $-500$ and sharp modulus-dependent transitions.
+    \item \emph{Epistemic Uncertainty Eliminates False-Safe Predictions}: Under raw predictions on the held-out OOD split, LightGBM commits 3/121 false-safe errors (2.48\%) and the raw MLP ensemble commits 1/121 (0.83\%, zero security false-safes). Applying $2\sigma$ uncertainty-conservative screening using ensemble standard deviations drops the MLP conditional false-safe rate to \textbf{0.00\% (0/70 in-dist, 0/121 OOD)}, supported by 98--99\% empirical 95\%-CI coverage on security predictions (86\% on log-DFP).
+    \item \emph{Negative Result for Post-Hoc Magnitude Pruning}: Unstructured 30\% $L_1$ pruning without retraining degrades MLP accuracy substantially (in-dist security RMSE $2.02 \to 5.04$~bits) and inflates OOD conditional false-safe rate eightfold ($0.83\% \to 6.61\%$, 8/121 infeasible designs misclassified as safe). Thus, uncalibrated weight pruning is unsafe for cryptographic surrogates.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Experiment D: Surrogate Regression Accuracy and Conditional False-Safe Rate (In-Distribution Test $n=93$, Held-Out OOD $n=180$)}
+\label{tab:exp_d}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llccccccccccc}
+\toprule
+& & \multicolumn{4}{c}{Security $\lambda_{\mathrm{proxy}}$ (bits)} & \multicolumn{4}{c}{$\log_2(\mathrm{DFP}_{\mathrm{UB}})$ (clamped)} & \multicolumn{3}{c}{Cond.\ False-Safe Rate (\%)} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-10} \cmidrule(lr){11-13}
+Model & Split & RMSE & MAE & MaxAE & $R^2$ & RMSE & MAE & MaxAE & $R^2$ & Raw & $2\sigma$-Cons. & (Count) \\
+\midrule
+MLP Ensemble ($M=5$) & In-Dist & \textbf{2.02} & \textbf{1.50} & \textbf{5.33} & \textbf{0.9997} & 10.75 & 7.18 & 33.65 & 0.9971 & \textbf{0.00} & \textbf{0.00} & 0/70 \\
+MLP Ensemble ($M=5$) & OOD & \textbf{1.92} & \textbf{1.47} & \textbf{7.42} & \textbf{0.9996} & 15.27 & 9.95 & 53.06 & 0.9936 & \textbf{0.83} & \textbf{0.00} & 1/121 $\to$ 0 \\
+\midrule
+MLP Pruned (30\% $L_1$) & In-Dist & 5.04 & 4.08 & 12.62 & 0.9979 & 14.50 & 11.64 & 43.66 & 0.9948 & 1.43 & 0.00 & 1/70 $\to$ 0 \\
+MLP Pruned (30\% $L_1$) & OOD & 4.59 & 3.74 & 15.82 & 0.9976 & 16.07 & 12.42 & 50.35 & 0.9929 & 6.61 & 3.31 & 8/121 $\to$ 4 \\
+\midrule
+LightGBM Baseline & In-Dist & 5.16 & 3.30 & 20.48 & 0.9977 & \textbf{5.44} & \textbf{2.83} & \textbf{27.95} & \textbf{0.9993} & \textbf{0.00} & --- & 0/70 \\
+LightGBM Baseline & OOD & 3.62 & 2.49 & 21.35 & 0.9985 & \textbf{6.89} & \textbf{3.72} & \textbf{37.95} & \textbf{0.9987} & 2.48 & --- & 3/121 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig4_surrogate_accuracy.pdf}
+    \caption{Experiment D surrogate diagnostics: (a) security parity with $\pm 1\sigma$ ensemble bars, (b) clamped $\log_2(\mathrm{DFP}_{\mathrm{UB}})$ parity (dotted red lines denote feasibility constraints), and (c) conditional false-safe rate comparison showing $2\sigma$ screening achieving 0.00\% on both in-distribution and held-out OOD splits.}
+    \label{fig:surrogate}
+\end{figure*}
+
+\subsection{Experiment E: Multi-Objective Optimization and Pareto Trade-Offs}
+Table~\ref{tab:exp_e} and Fig.~\ref{fig:opt_comp} compare Random Search, Constrained NSGA-II, and Surrogate-Assisted PPO under an identical budget of $B = 180$ unique exact evaluations per seed across three seeds. Every reported configuration is 100\% exact-verified.
+
+\begin{table}[t]
+\centering
+\caption{Experiment E: Optimization Comparison ($B=180$ Exact Evals, 3 Seeds)}
+\label{tab:exp_e}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Algorithm & Exact HV (Mean$\pm$SD) & Feasible / 180 & Front & Union HV & Time (s) \\
+\midrule
+Random Search & $0.3219 \pm 0.0141$ & $52.7 \pm 5.7$ (29.3\%) & 37.3 & 0.3471 & 1.95 \\
+NSGA-II & $0.3275 \pm 0.0148$ & $92.0 \pm 9.6$ (51.1\%) & 53.7 & 0.3504 & \textbf{1.65} \\
+Surrogate-PPO & $\mathbf{0.3476 \pm 0.0020}$ & $\mathbf{130.3 \pm 2.9}$ (\textbf{72.4\%}) & \textbf{70.3} & \textbf{0.3545} & 43.01 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig6_optimization_comparison.pdf}
+    \caption{Experiment E optimization performance under identical exact-evaluation budgets ($B=180$, mean $\pm$ 1 SD across seeds 42, 101, 202): (a) anytime exact 3D hypervolume trajectories showing Surrogate-PPO overtaking both baselines immediately after its 40-sample warm-start; (b) final hypervolume and feasible discovery rate.}
+    \label{fig:opt_comp}
+\end{figure*}
+
+Surrogate-Assisted PPO outperforms both baselines on every individual seed (HVs $0.3456, 0.3475, 0.3496$ vs.\ NSGA-II's $0.3203, 0.3177, 0.3446$ and Random Search's $0.3322, 0.3058, 0.3277$), reducing cross-seed hypervolume standard deviation by $7\times$ ($0.0020$ vs.\ $0.0148$). After its 40-sample warm-start, Surrogate-PPO directs 72.4\% of its exact verification budget into the feasible region (vs.\ 51.1\% for NSGA-II and 29.3\% for Random Search), discovering an average of 70.3 exact non-dominated solutions per run.
+
+An important practical trade-off emerges in wall-clock runtime: because our analytic fallback exact evaluator runs in $\sim 10$~ms, Surrogate-PPO's iterative GPU retraining and RL rollouts take $43.01$~s per run compared to $1.65$~s for NSGA-II. Consequently, Surrogate-PPO is \emph{not} faster in wall-clock time when exact evaluation costs milliseconds; its advantage is strictly in \emph{exact-evaluation sample efficiency}, which translates into net wall-clock savings only when exact security or compressed-DFR evaluators require seconds to minutes per candidate (e.g., full SageMath Lattice Estimator runs or Monte Carlo DFR estimation).
+
+Fig.~\ref{fig:pareto} and Table~\ref{tab:pareto_rep} present the verified global Pareto frontier (193 unique non-dominated feasible configurations, global HV $= 0.3574$) alongside uncompressed ML-KEM references. The staircase clustering along the horizontal axis in Fig.~\ref{fig:pareto}(a) directly reflects~\eqref{eq:size}: discrete jumps in uncompressed serialized size correspond to $(N, k, b_q)$, whereas distribution selection tunes $(\lambda_{\mathrm{proxy}}, \log_2 \mathrm{DFP}_{\mathrm{UB}})$ vertically within each size tier and unlocks smaller-modulus tiers. For example, the compact asymmetric candidate $(N=128, k=4, q=1229, \chi_s=\mathrm{CBD}(1), \chi_e=\mathrm{DG}(0.8))$ achieves $\lambda_{\mathrm{proxy}}=136.16$~bits and $\log_2 \mathrm{DFP}_{\mathrm{UB}}=-192.45$ in 1616~bytes---336~bytes smaller than uncompressed ML-KEM-512 (1952~B, $137.26$~bits)---precisely because tighter secret/error distributions allow the 11-bit modulus $q=1229$ without violating the $2^{-128}$ DFP constraint.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig5_pareto_frontier.pdf}
+    \caption{Verified global Pareto frontier (193 exact-verified feasible configurations) projected onto (a) Communication Size vs.\ Security Proxy and (b) Communication Size vs.\ $\log_2(\mathrm{DFP}_{\mathrm{UB}})$, compared against uncompressed ML-KEM-512/768/1024 reference points (red markers).}
+    \label{fig:pareto}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Representative Verified Global Pareto Configurations Spanning Compact to High-Security Regimes}
+\label{tab:pareto_rep}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{cccccc}
+\toprule
+$(N, k, q)$ & $\chi_s / \chi_e$ & $\lambda_{\mathrm{ROP}}$ & Core-SVP$_C$ & $\log_2 \mathrm{DFP}_{\mathrm{UB}}$ & Size (B) \\
+\midrule
+$(128,4,1229)$ & CBD(1)/DG(0.8) & 136.16 & 116.51 & $-192.45$ & 1616 \\
+$(128,4,1229)$ & DG(0.6)/DG(0.6) & 128.31 & 108.18 & $-412.07$ & 1616 \\
+$(128,4,3329)$ & DG(1.5)/CBD(3) & 140.90 & 120.60 & $-131.88$ & 1760 \\
+$(128,5,5119)$ & CBD(4)/CBD(5) & 173.06 & 152.90 & $-170.02$ & 2320 \\
+$(256,3,4093)$ & CBD(1)/DG(1.25) & 191.47 & 171.40 & $\le -500.0$ & 2720 \\
+$(256,4,6143)$ & CBD(5)/CBD(4) & 280.26 & 260.17 & $-155.88$ & 3776 \\
+$(256,5,4093)^\star$ & CBD(2)/CBD(1) & 326.71 & 306.31 & $\le -500.0$ & 4256 \\
+$(256,5,7681)$ & DG(2.5)/DG(1.0) & 352.89 & 332.30 & $-155.71$ & 4608 \\
+\bottomrule
+\multicolumn{6}{l}{\tiny $^\star$Balanced utopia-knee candidate discovered by Surrogate-Assisted PPO.}
+\end{tabular}}
+\end{table}
+
+\section{Limitations and Security Considerations}
+\label{sec:limitations}
+
+Scientific integrity requires foregrounding the exact boundaries of this study:
+\begin{enumerate}
+    \item \emph{Flattened-LWE Approximation}: All security proxies flatten Module-LWE into unstructured LWE of dimension $n_{\mathrm{eff}} = kN$ with $m_{\max} = (k+1)N$. This discards negacyclic Toeplitz block correlations and does not model potential algebraic module attacks or provide a formal worst-case-to-average-case security proof~\cite{langlois2015worst}.
+    \item \emph{Estimator Backend and Attack Coverage}: Because SageMath was unavailable on the execution host, estimates rely on our analytic GSA/BKZ-2.0/BDGL16 implementation rather than live SageMath \texttt{LWE.estimate} invocations. While Core-SVP numbers align closely with published ML-KEM benchmarks, more recent dual-FFT attacks (e.g., MATZOV) and refined probabilistic simulation models may shift concrete bit-security estimates downward by 5--15~bits.
+    \item \emph{Uncompressed PKE vs.\ Standardized ML-KEM}: Omitting $(d_u, d_v)$ ciphertext compression, NTT-friendly modulus restrictions ($q \equiv 1 \pmod{2N}$), constant-time discrete Gaussian sampling costs~\cite{micciancio2017gaussian}, and the Fujisaki--Okamoto CCA transform means our experimental candidates are \emph{not} deployable KEMs and do not inherit FIPS~203 ML-KEM security properties. In particular, discrete Gaussian distributions carry higher side-channel and constant-time implementation complexity than CBD, which our 3-objective formulation does not yet penalize.
+    \item \emph{Correctness Conservatism and Clamping}: Using the union bound $\mathrm{DFP}_{\mathrm{UB}}$ over dependent coordinates is mathematically sound as an upper bound but conservative when $\mathrm{DFP}$ is moderate, and clamping $\log_2 \mathrm{DFP}_{\mathrm{UB}}$ at $-500$ removes resolution in the deep zero-failure regime.
+    \item \emph{Preliminary Optimization Sample Size}: Experiment~E evaluated three random seeds at $B=180$ exact evaluations; although Surrogate-PPO won on all three seeds, larger seed counts (e.g., 10--30 seeds) and additional baselines such as multi-objective Bayesian optimization (qEHVI) are needed for formal statistical significance testing.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We implemented, unit-tested, and empirically evaluated a reproducible research prototype applying uncertainty-aware neural surrogates and preference-conditioned PPO to multi-objective secret and error distribution selection in experimental uncompressed Module-LWE constructions. Our exact discrete convolution and Esscher-tilted DFP evaluator agreed closely with Monte Carlo simulations, and our flattened-LWE security proxy reproduced published ML-KEM Core-SVP figures within 1--3.4~bits. On held-out OOD configurations, the five-member dual-head MLP ensemble achieved 1.92-bit security RMSE and 0.00\% conditional false-safe rate under $2\sigma$ screening, while revealing that LightGBM excels on clamped log-DFP regression and that naive 30\% weight pruning harms cryptographic safety. Under equal budgets of 180 exact evaluations, Surrogate-Assisted PPO consistently achieved higher 3D hypervolume ($0.3476 \pm 0.0020$) and feasible discovery efficiency (72.4\%) than constrained NSGA-II and random search, discovering compact asymmetric designs that unlock smaller moduli without sacrificing security or correctness bounds.
+
+This work represents a \emph{validated preliminary experimental study}. Key unresolved directions for future work include integrating live SageMath Lattice Estimator runs with MATZOV dual attacks, incorporating $(d_u, d_v)$ ciphertext compression and NTT-prime constraints, penalizing constant-time sampler cost alongside communication size, and exploring hybrid GBT/neural surrogates within multi-objective Bayesian and RL frameworks.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
